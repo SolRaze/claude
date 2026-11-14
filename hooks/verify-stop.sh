@@ -1,5 +1,4 @@
 #!/bin/bash
-# shellcheck disable=SC2016,SC2181
 # Stop: run the repo's linters and type checkers over uncommitted work before Claude finishes.
 # Failure exits 2, which feeds the errors back to Claude and makes it continue.
 #   package.json  -> its "lint" / "typecheck" scripts, via the lockfile's package manager
@@ -19,6 +18,9 @@ selftest() {
   echo 'x' >"$d/a.js"
   local hook=(bash "$(cd "$(dirname "$0")" && pwd)/$(basename "$0")") in="{\"cwd\":\"$d\"}"
   "${hook[@]}" <<<"$in" 2>/dev/null; [ $? = 2 ] || { echo "FAIL lint error not caught"; return 1; }
+  git -C "$d" remote add origin https://example.com/their/repo.git
+  "${hook[@]}" <<<"$in" 2>/dev/null; [ $? = 0 ] || { echo "FAIL linted someone else's clone"; return 1; }
+  git -C "$d" remote remove origin
   "${hook[@]}" <<<"{\"cwd\":\"$d\",\"stop_hook_active\":true}"; [ $? = 0 ] || { echo "FAIL loop guard"; return 1; }
   (cd "$d" && "${hook[@]}" <<<'{"cwd":' 2>/dev/null); [ $? = 0 ] || { echo "FAIL bad input blocked"; return 1; }
   (cd "$d" && "${hook[@]}" <<<'{}' 2>/dev/null); [ $? = 0 ] || { echo "FAIL input without cwd blocked"; return 1; }
@@ -43,6 +45,10 @@ cwd=$($JQ -r '.cwd // empty' <<<"$in"); [ -n "$cwd" ] || exit 0
 cd "$cwd" 2>/dev/null || exit 0
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$root" || exit 0
+# Someone else's repo is not linted: an upstream clone has remotes and none of them is sol's.
+# hooks/git/run holds the same pattern.
+remotes=$(git remote -v 2>/dev/null)
+[ -n "$remotes" ] && ! grep -qiE 'SolRaze|knave[:/]|/srv/git/' <<<"$remotes" && exit 0
 stamp="$(git rev-parse --absolute-git-dir)/claude-verify-stamp"
 
 changed=()
@@ -77,7 +83,7 @@ while IFS= read -r d; do
   [ -d "$d/node_modules" ] || [ -d node_modules ] || continue
   pm=npm
   for l in . "$d"; do
-    [ -f "$l/pnpm-lock.yaml" ] && pm=pnpm; [ -f "$l/yarn.lock" ] && pm=yarn; ls "$l"/bun.lock* >/dev/null 2>&1 && pm=bun
+    [ -f $l/pnpm-lock.yaml ] && pm=pnpm; [ -f $l/yarn.lock ] && pm=yarn; ls $l/bun.lock* >/dev/null 2>&1 && pm=bun
   done
   for s in lint typecheck; do
     $JQ -e ".scripts[\"$s\"]" "$d/package.json" >/dev/null 2>&1 && run "$d: $pm run $s" sh -c 'cd "$0" && exec "$@"' "$d" $pm run "$s"

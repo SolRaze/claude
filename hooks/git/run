@@ -1,19 +1,25 @@
 #!/bin/bash
-# shellcheck disable=SC2329
 # Global git hooks, reached through core.hooksPath; every hook name here is a symlink to this file.
-#   commit-msg -> refuse a message carrying an AI trace
+#   commit-msg -> refuse a message carrying an AI trace; from an agent session also run verify.sh
 #   pre-push   -> refuse outgoing commits or annotated tags carrying one, per destination remote
 # Each name then chains to the repo's own .git/hooks/<name>, which core.hooksPath would otherwise
 # shadow. A repo hook under a name with no symlink here does not run: add the symlink.
-# TRACE matches no-ai-trace.sh; keep the two in step.
+# TRACE matches no-ai-trace.sh and skills/verify/verify.sh; keep the three in step.
+# knave runs a copy of this file as /usr/local/share/git-hooks/run, set by `git config --system
+# core.hooksPath` there, with the server-side names symlinked too. Copy it over after an edit:
+#   scp ~/.claude/hooks/git/run knave:/tmp/r && ssh knave 'sudo install -m 755 /tmp/r /usr/local/share/git-hooks/run && rm /tmp/r'
 TRACE='co-authored-by|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
 hit() { grep -qiE "$TRACE"; }
 no() { echo "$name: $1" >&2; exit 1; }
+VERIFY=${VERIFY:-$HOME/.claude/skills/verify/verify.sh}
+# A remote that marks a repo as sol's; a repo with no remote is sol's too. verify-stop.sh holds the same pattern.
+OURS='SolRaze|knave[:/]|/srv/git/'
 
 selftest() {
   local d here; d=$(mktemp -d); here=$(cd "$(dirname "$0")" && pwd)
   trap 'rm -rf "$d"' EXIT
-  g() { git -C "$d/w" -c core.hooksPath="$here" -c user.name=t -c user.email=t@t "$@" >/dev/null 2>&1; }
+  g() { env -u CLAUDECODE git -C "$d/w" -c core.hooksPath="$here" -c user.name=t -c user.email=t@t "$@" >/dev/null 2>&1; }
+  v() { CLAUDECODE=1 git -C "$d/w" -c core.hooksPath="$here" -c user.name=t -c user.email=t@t "$@" >/dev/null 2>&1; }
   raw() { git -C "$d/w" -c core.hooksPath=/dev/null -c user.name=t -c user.email=t@t "$@" >/dev/null 2>&1; }
   git init -q --bare "$d/a.git"; git init -q --bare "$d/b.git"; git init -q "$d/w"
   raw remote add a "$d/a.git"; raw remote add b "$d/b.git"
@@ -29,6 +35,14 @@ selftest() {
   t 1 "push to second remote"       g push b HEAD:refs/heads/main
   raw reset --hard HEAD~1; raw tag -a v1 -m "by claude"
   t 1 "push traced annotated tag"   g push b v1
+  if [ -x "$VERIFY" ]; then
+    t 0 "agent commit, someone else's clone" v commit --allow-empty -m "Their Subject Line In Their Own Style"
+    raw remote add own knave:/srv/git/x.git
+    t 1 "agent commit, five words"         v commit --allow-empty -m "one two three four five"
+    t 0 "agent commit, shaped message"     v commit --allow-empty -m "hook fix"
+    t 0 "agent commit, override"           v -c verify.skip=true commit --allow-empty -m "one two three four five"
+    t 0 "commit outside a session"         g commit --allow-empty -m "one two three four five"
+  fi
   printf '#!/bin/sh\nexit 7\n' >"$d/w/.git/hooks/commit-msg"; chmod +x "$d/w/.git/hooks/commit-msg"
   t 1 "repo hook chained"           g commit --allow-empty -m "plain"
   exit "${fail:-0}"
@@ -38,7 +52,19 @@ selftest() {
 name=$(basename "$0")
 case $name in
   commit-msg)
-    grep -v '^#' "$1" | hit && no "AI trace in the commit message" ;;
+    grep -v '^#' "$1" | hit && no "AI trace in the commit message"
+    # A commit made from an agent session also passes verify.sh: message shape, never-published
+    # paths, currency. Only a plain commit in one of sol's repos: git writes the message of a
+    # merge, rebase, cherry-pick or revert, and a clone of someone else's repo keeps their style.
+    # Override for one commit, on sol's word: git -c verify.skip=true commit ...
+    if [ -n "$CLAUDECODE" ] && [ -x "$VERIFY" ] && [ "$(git config --bool verify.skip)" != true ]; then
+      gd=$(git rev-parse --git-dir); mid=
+      for m in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do [ -e "$gd/$m" ] && mid=1; done
+      remotes=$(git remote -v)
+      if [ -z "$mid" ] && { [ -z "$remotes" ] || grep -qiE "$OURS" <<<"$remotes"; }; then
+        out=$("$VERIFY" "$(sed '/^# -* >8 -*$/,$d' "$1" | grep -v '^#')") || no "$out"
+      fi
+    fi ;;
   pre-push)
     in=$(cat)
     while read -r _ lsha _ rsha; do

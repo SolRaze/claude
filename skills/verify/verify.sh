@@ -1,5 +1,4 @@
 #!/bin/bash
-# shellcheck disable=SC2015,SC2016
 # Pre-commit check for sol's repos: staged files and the commit message.
 # usage: verify.sh [-C repo] "<commit message>"
 # Exit 1 with one line per problem. Attribution is also enforced by ~/.claude/hooks/no-ai-trace.sh.
@@ -43,12 +42,17 @@ selftest() {
   c 1 "message body"              a.txt x $'hook fix\n\nbody'
   c 1 "message type(scope):"      a.txt x "fix(hooks): thing"
   c 1 "message AI mention"        a.txt x "claude hook fix"
+  c 0 "message names a file"      a.txt x "claude.sh pill tick"
   c 1 "message currency"          a.txt x "saved \$""50.00 today"
   mkdir "$t/norepo"; bash "$self" -C "$t/norepo" "hook fix" >/dev/null 2>&1
   [ $? = 1 ] && echo "ok   1  not a git repo" || { echo "FAIL not a git repo passed"; fail=1; }
   return $fail
 }
 [ "$1" = --selftest ] && { selftest "$2"; exit; }
+
+# Same pattern as ~/.claude/hooks/no-ai-trace.sh and hooks/git/run, so a message the trace
+# guards accept (`claude.sh pill tick`, a file name) is not refused here. Keep the three in step.
+TRACE='co-authored-by|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
 
 repo=.; [ "$1" = -C ] && { repo=$2; shift 2; }
 msg=$1; fail=0
@@ -80,7 +84,7 @@ if [ -n "$msg" ]; then
   n=$(wc -w <<<"$msg"); [ "$n" -ge 2 ] && [ "$n" -le 4 ] || bad "message is $n words; two to four"
   [[ $msg =~ [A-Z] ]] && bad "message has capitals; lowercase"
   [[ $msg =~ ^[A-Za-z]+(\(.*\))?!?: ]] && bad "message is type(scope): form"
-  grep -qiE 'co-authored|generated with|claude|anthropic' <<<"$msg" && bad "message names an AI tool"
+  grep -qiE "$TRACE" <<<"$msg" && bad "message names an AI tool"
   grep -qE "$CUR" <<<"$msg" && bad "message has a currency amount"
 fi
 exit $fail

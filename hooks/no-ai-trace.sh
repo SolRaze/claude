@@ -1,7 +1,8 @@
 #!/bin/bash
-# shellcheck disable=SC2016,SC2013,SC2020,SC2015,SC2181
 # PreToolUse(Bash): deny anything that would put an AI trace on a git remote.
 #   git commit / tag / notes, gh pr|issue|release|repo|gist|api  -> scan the command text and every file it takes the message from
+#   curl / wget to api.github.com with a method, body or upload     -> the same scan
+#   git commit / push with core.hooksPath not holding the git hooks -> denied, the git-side layer is down
 #   git push, gh repo create --push                              -> scan every outgoing commit's message and author
 # The rule itself is in ~/.claude/CLAUDE.md, "Git attribution".
 # Verify: ~/.claude/hooks/no-ai-trace.sh --selftest
@@ -15,7 +16,7 @@ TRACE='co-authored-by|generated with|noreply@anthropic|anthropic|claude-(code|op
 # `$(git ...)` and `/usr/bin/git` match while `.git` and `legit` do not.
 B='(^|[^[:alnum:]_.-])'
 # Global options may sit between the program and its subcommand (git -c a=b --no-pager commit, gh -R o/r pr).
-MSG="${B}git\s+([^;&|]*\s)?(commit|tag|notes)\b|${B}gh\s+([^;&|]*\s)?(pr|issue|release|repo|gist|api)\b"
+MSG="${B}git\s+([^;&|]*\s)?(commit|tag|notes)\b|${B}gh\s+([^;&|]*\s)?(pr|issue|release|repo|gist|api)\b|${B}(curl|wget)\s[^;&|]*(api|uploads)\.github\.com"
 PUSH="${B}git\s+([^;&|]*\s)?push\b|${B}gh\s+repo\s+[^;&|]*--push\b"
 
 hit() { grep -qiE "$TRACE"; }
@@ -35,22 +36,36 @@ dirs_of() {
 
 check() {
   local cmd=$1 cwd=$2
+  # Second layer: hooks/git/run under core.hooksPath checks the final message and every pushed
+  # commit inside git itself. When that path stops holding it, no hook runs in any repo, the
+  # repos' own included, and nothing says so.
+  if grep -qE "${B}git\s+([^;&|]*\s)?(commit|push)\b" <<<"$cmd"; then
+    local hp; hp=$(git config --global --type=path core.hooksPath 2>/dev/null)
+    [ -x "$hp/commit-msg" ] && [ -x "$hp/pre-push" ] ||
+      deny "Global git hooks are unreachable: core.hooksPath is '${hp:-unset}'. They hold the git-side trace check and chain every repo's own hooks. Restore it: git config --global core.hooksPath '~/.claude/hooks/git'"
+  fi
   # Read-only forms carry no message; drop them so text beside them (| rg claude) is not scanned.
   # gh api is read-only only when the whole command has no method, field or input flag.
   local scan; scan=$(sed -E "s/${B}gh[[:space:]]+(pr|issue|release|repo|gist)[[:space:]]+(view|list|status|checks|diff)([[:space:]][^;&|\$\`(]*)?/\1/g; s/${B}git[[:space:]]+tag[[:space:]]+(-l|--list)([[:space:]][^;&|\$\`(]*)?/\1/g" <<<"$cmd")
   grep -qE -- '(^|\s)(-X|-f|-F|--method|--field|--raw-field|--input)' <<<"$cmd" ||
     scan=$(sed -E "s/${B}gh[[:space:]]+api([[:space:]][^;&|\$\`(]*)?/\1/g" <<<"$scan")
+  # curl and wget likewise: a plain GET of the GitHub API is read-only.
+  grep -qE -- '(^|\s)(--request|--data[a-z-]*|--json|--upload-file|--form|--post-data|--post-file|--body-data|--body-file|--method)([ =]|$)|(^|\s)-[[:alpha:]]*[XdTF]([^[:alpha:]]|$)' <<<"$cmd" ||
+    scan=$(sed -E "s/${B}(curl|wget)[[:space:]][^;&|]*github\.com[^;&|\$\`(]*/\1/g" <<<"$scan")
   # Message-bearing commands: the message is somewhere in the command text or in a file it names.
   if grep -qE "$MSG" <<<"$scan"; then
     # Ignore paths in the scan: strip tokens containing '/' or starting with '.'.
     local text; text=$(tr ' \t' '\n\n' <<<"$scan" | grep -vE '/|^\.' | tr '\n' ' ')
     hit <<<"$text" && deny "AI trace in commit/tag/PR text. CLAUDE.md: nothing that reaches a remote may name Claude, Anthropic or an AI tool, and no Co-Authored-By / Generated-with trailer. Rewrite the message."
-    # Message files: -F / --file / --body-file / --notes-file / --input targets, key=@file fields, $(cat file).
+    # A token with a slash was dropped above as a path. A URL or address is the slash token that is a mention.
+    grep -qiE 'claude\.(ai|com)|anthropic\.com|@anthropic' <<<"$scan" && deny "AI trace in commit/tag/PR text: a Claude or Anthropic URL or address. Rewrite the message."
+    # Message files: -F / --file / --body-file / --notes-file / --input targets, key=@file fields, $(cat file),
+    # curl -d @file and -T file.
     # One named inside the message command itself must be readable here, or the command is denied.
     local raw f d p strict segs; segs=$(grep -oE "($MSG)[^;&|]*" <<<"$scan")
     while IFS= read -r raw; do
-      f=$(sed -E 's/^[[:space:]]*(-[[:alpha:]]*F|--[a-z-]+|\$\((cat|<))[ =]*//; s/\)$//' <<<"$raw"); f=${f//[\"\']/}
-      case $f in ''|'<'*) continue ;; *=@*) f=${f##*=@} ;; *=*) continue ;; esac
+      f=$(sed -E 's/^[[:space:]]*(-[[:alpha:]]*F|-d|-T|--[a-z-]+|\$\((cat|<))[ =]*//; s/\)$//' <<<"$raw"); f=${f//[\"\']/}
+      case $f in ''|'<'*) continue ;; @*) f=${f#@} ;; *=@*) f=${f##*=@} ;; *=*) continue ;; esac
       strict=; grep -qF -- "$raw" <<<"$segs" && strict=1
       if [ "$f" = - ]; then
         [ -n "$strict" ] && [[ $cmd != *'<<'* ]] && deny "Message is piped in on stdin, where this guard cannot read it. Pass the file by path, or use a heredoc."
@@ -61,7 +76,7 @@ check() {
       else while IFS= read -r d; do [ -f "$d/$f" ] && { p="$d/$f"; break; }; done < <(dirs_of "$cmd" "$cwd"); fi
       if [ -n "$p" ]; then hit <"$p" && deny "AI trace in message file $p. Rewrite it."
       elif [ -n "$strict" ]; then deny "Message file '$f' is not readable by this guard, so its text cannot be checked. Name it by a literal absolute path."; fi
-    done < <(grep -oE -- '(^|\s)-[[:alpha:]]*F[ =]*[^ ;&|]+|--(file|body-file|notes-file|input)[ =]+[^ ;&|]+|\$\((cat|<)\s*[^)|;&]+\)' <<<"$scan")
+    done < <(grep -oE -- '(^|\s)-[[:alpha:]]*F[ =]*[^ ;&|]+|--(file|body-file|notes-file|input)[ =]+[^ ;&|]+|\$\((cat|<)\s*[^)|;&]+\)|(^|\s)(-d|--data|--data-binary|--data-raw|--json)[ =]+@[^ ;&|]+|(^|\s)(-T|--upload-file)[ =]+[^ ;&|]+' <<<"$scan")
   fi
   # Push: everything outgoing must already be clean, in every repo the command names (cwd when it names none).
   if grep -qE "$PUSH" <<<"$cmd"; then
@@ -79,7 +94,12 @@ check() {
 
 if [ "$1" = --selftest ]; then
   T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; export HOME="$T/home"
-  mkdir -p "$T/home" "$T/sub" "$T/a b"
+  mkdir -p "$T/home" "$T/sub" "$T/a b" "$T/hooks"
+  # Global git config is isolated as well as HOME: with XDG_CONFIG_HOME exported, a fake HOME
+  # alone still reads and writes the real ~/.config/git/config.
+  export XDG_CONFIG_HOME="$T/home/.config" GIT_CONFIG_GLOBAL="$T/home/.gitconfig"
+  printf '#!/bin/sh\n' | tee "$T/hooks/commit-msg" "$T/hooks/pre-push" >/dev/null; chmod +x "$T/hooks"/*
+  git config --global core.hooksPath "$T/hooks"
   echo 'Reviewed with Claude.' | tee "$T/body.md" "$T/sub/sub.md" "$T/home/h.md" >/dev/null
   echo 'plain subject' >"$T/ok.txt"
   g() { git -C "$1" -c core.hooksPath=/dev/null -c user.name=sol -c user.email=s@x "${@:2}" >/dev/null 2>&1; }
@@ -88,7 +108,7 @@ if [ "$1" = --selftest ]; then
   g "$T/det" checkout --detach; g "$T/det" commit --allow-empty -m "generated with x"
   # t want command [cwd under $T]
   t() { local want=$1 out got=allow; out=$(check "$2" "$T${3:+/$3}"); [ -n "$out" ] && got=deny
-        [ "$got" = "$want" ] && echo "ok   $want  ${2//$T/T}" || { echo "FAIL want $want got $got: $2"; fail=1; }; }
+        [ $got = $want ] && echo "ok   $want  ${2//$T/T}" || { echo "FAIL want $want got $got: $2"; fail=1; }; }
   t deny  'git commit -m "fix x" -m "Co-Authored-By: Claude <noreply@anthropic.com>"'
   t deny  'git commit -m "$(cat <<EOF
 fix
@@ -120,6 +140,16 @@ EOF
   t deny  'git commit -m "made with claude-code"'
   t deny  'git commit -m "see claude.ai"'
   t allow 'git commit -m "claude-statusline.sh width"'
+  # a URL is a mention even though it has a slash
+  t deny  'git commit -m "see https://claude.ai/share/x"'
+  t deny  'gh pr create --title x --body "notes at https://www.anthropic.com/news"'
+  t allow 'git -C ~/Projects/Code/claude commit -m "skill sync"'
+  # GitHub API by curl
+  t deny  "curl -X POST https://api.github.com/repos/o/r/issues -d '{\"body\":\"by claude\"}'"
+  t deny  'curl -sX POST https://api.github.com/repos/o/r/issues -d @body.md'
+  t deny  'curl --request PATCH https://api.github.com/repos/o/r --data-binary @body.md'
+  t allow 'curl -fsSL https://api.github.com/repos/o/r/issues | rg claude'
+  t allow 'curl -fsSL https://example.com/x -o /tmp/x && rg claude /tmp/x'
   # message from a file
   t deny  'gh pr create --title x --body-file body.md'
   t deny  'gh release create v1 --notes-file body.md'
@@ -164,12 +194,18 @@ EOF'
   t deny  'gh repo create x --source . --push' dirty
   t deny  'git push --mirror' dirty
   t deny  'git push origin main:refs/heads/other' dirty
+  # git-side hooks unreachable
+  git config --global core.hooksPath "$T/gone"
+  t deny  'git commit -m "hook fix"'
+  t deny  'git push' clean
+  t allow 'git status'
+  git config --global core.hooksPath "$T/hooks"
   # unreadable input: git and gh blocked, the rest allowed
   printf '{"tool_input":{"command":"git commit -m x' | bash "$0" 2>/dev/null
   [ $? = 2 ] && echo "ok   block bad JSON carrying git" || { echo "FAIL bad JSON carrying git not blocked"; fail=1; }
   printf '{"tool_input":{"command":"ls' | bash "$0" 2>/dev/null
   [ $? = 0 ] && echo "ok   allow bad JSON without git" || { echo "FAIL bad JSON without git blocked"; fail=1; }
-  exit "${fail:-0}"
+  exit ${fail:-0}
 fi
 
 input=$(cat)
