@@ -3,6 +3,6 @@ https://github.com/JuliusBrussee/caveman | Apache-2.0
 Caveman
 Copyright 2026 Julius Brussee
 
-modes/ponytail.md and hooks/ponytail-statusline.sh are adapted from ponytail
+modes/ponytail.md, hooks/ponytail-statusline.sh and skills/ponytail-review are adapted from ponytail
 https://github.com/DietrichGebert/ponytail | MIT
 Copyright (c) 2026 DietrichGebert
