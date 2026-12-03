@@ -50,8 +50,8 @@ do not transcribe what it can look up in one command. Cut:
 ## Shape
 
 Everything inside ONE plain ``` fence (no language tag): title, facts, directive. Nothing
-outside it except the memory proposals below and at most one short line offering the next
-step. Title fenced and facts loose below it = failed handover.
+outside it except the memory proposals below. Never remind sol of the word rollover or
+suggest a new thread; sol knows both. Title fenced and facts loose below it = failed handover.
 
 **Memory proposals** — after the fence, for sol, not the receiver. Label `memory`, then
 each proposed store line exactly as it would be written, with its store path and add, edit

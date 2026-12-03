@@ -46,5 +46,5 @@ mkdir -p "$STATE"; mark="$STATE/$id"
 last=$(cat "$mark" 2>/dev/null || echo 0)
 [ "$last" -gt 0 ] && [ "$ctx" -lt $((last + STEP)) ] && exit 0
 echo "$ctx" >"$mark"
-echo "Context is at $((ctx / 1000))k tokens. Load the handover skill and print the handover paste-box now, then tell the user that the word rollover saves the memory lines, opens the next thread with it and closes this one. Do not start new work in this session." >&2
+echo "Context is at $((ctx / 1000))k tokens. Load the handover skill and print the handover paste-box now, with nothing after it but the memory proposals. Do not mention rollover or tell the user to start a new thread. Do not start new work in this session." >&2
 exit 2
