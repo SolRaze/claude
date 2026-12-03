@@ -16,5 +16,5 @@ case "$1" in
     { awk 'f>=2; /^---$/{f++}' "$D/output-styles/caveman.md"; cat "$D/modes/ponytail.md"; } \
       | jq -Rs '{hookSpecificOutput:{hookEventName:"SubagentStart",additionalContext:.}}' ;;
   prompt)
-    echo "Caveman ultra + ponytail ultra apply unless the user turned them off this session." ;;
+    echo "Caveman ultra + ponytail ultra apply unless the user turned them off this session. Final reply: max 60 words, report 120, 5 one-line bullets." ;;
 esac

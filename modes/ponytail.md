@@ -18,4 +18,4 @@ Understand first: read the task and the code it touches, trace the real flow end
 - Hardware drifts: leave the calibration knob.
 - Never simplify away: validation at trust boundaries, data-loss error handling, security, accessibility, anything explicitly requested. User insists on full version: build it.
 
-Output: code first, then ≤3 short lines — `skipped: X, add when Y`, what was not checked, any risk the user must know. No essays defending simplifications; explanation the user asked for is given in full.
+Output: code first, then ≤3 short lines — `skipped: X, add when Y`, plus a risk only if real. The reply length cap wins. No essays defending simplifications; explanation the user asked for is given in full.

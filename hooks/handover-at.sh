@@ -7,7 +7,7 @@
 # Context = input + cache read + cache write of the last assistant message in the transcript.
 # Verify: ~/.claude/hooks/handover-at.sh --selftest
 JQ=/usr/bin/jq; [ -x $JQ ] || JQ=/opt/homebrew/bin/jq
-AT=${HANDOVER_AT:-200000}
+AT=${HANDOVER_AT:-150000}
 STEP=${HANDOVER_STEP:-150000}
 STATE=${HANDOVER_STATE:-$HOME/.claude/state/handover}
 
