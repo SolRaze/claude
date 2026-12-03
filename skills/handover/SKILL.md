@@ -1,6 +1,6 @@
 ---
 name: handover
-description: 'Distill the chat into one fenced paste-box that lets a fresh session act cold — whole session, or one named thread. Use on "handover", "hand off", "relay this session", "resume brief", "what changed here", "chat title".'
+description: 'Distill the chat into one fenced paste-box that lets a fresh session act cold — whole session, or one named thread. "rollover" does it all in one word: saves memory, opens the next thread with the handover, closes this one. Use on "rollover", "handover", "hand off", "relay this session", "resume brief", "what changed here", "chat title".'
 ---
 
 # Handover
@@ -14,6 +14,25 @@ costs that session context. Size it to the job, not to the chat.
 Variants — read the reference only when invoked that way:
 - "handoff <task>" / "handoff prompt for X" — brief for a *new* task: `references/forward.md`
 - "archive" — persist to memory: `references/archive.md`
+- "rollover" — the whole routine, below
+
+## Rollover — one word, no questions
+
+"rollover" is sol's yes to every step. Run in order, never ask in between:
+1. Refresh repo and live state, then write the whole-session handover.
+2. Write the memory proposals into the store they name, run `lint-memory`. The word
+   covers rules and durable traps only, never a credential or session activity.
+3. `t3_thread_launch` in this project: `title` = the handover title, `message` = the
+   handover text without the fence. No `workspaceStrategy` unless this thread has a worktree:
+   then `existing_worktree` with its path. Load the T3 tools with ToolSearch.
+4. Reply: the new thread's `link`, the memory lines written, nothing else. The paste-box is
+   not printed, the new thread holds it.
+5. `t3_thread_organize` `action: "settle"`, no `threadId`, last tool call.
+
+Questions waiting on sol go into Pending as "sol's yes: ..." and the new thread asks them.
+Rollover approves none of them: no commit, delete or restart that was not already approved.
+Launch failed: print the paste-box, say why, stay open. Background work still running here:
+finish or name it in Live state before step 3.
 
 ## Read everything, emit little
 
@@ -86,4 +105,4 @@ Out-of-scope fact only when the scoped work breaks without it.
 ## Boundaries
 
 Read-only: prints to chat, changes no files (`git status`/`log` fine). Memory is written
-only on sol's yes to a proposal; an explicit archive is the only full write.
+only on sol's yes to a proposal or by rollover; an explicit archive is the only full write.
