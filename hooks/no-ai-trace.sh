@@ -1,16 +1,18 @@
 #!/bin/bash
-# PreToolUse(Bash): deny anything that would put an AI trace on a git remote.
+# PreToolUse(Bash, T3 PR and issue write tools): deny anything that would put an AI trace on a git remote.
 #   git commit / tag / notes, gh pr|issue|release|repo|gist|api  -> scan the command text and every file it takes the message from
 #   curl / wget to api.github.com with a method, body or upload     -> the same scan
 #   git commit / push with core.hooksPath not holding the git hooks -> denied, the git-side layer is down
 #   git push, gh repo create --push                              -> scan every outgoing commit's message and author
+#   mcp__t3-code__ PR, issue and comment writes                  -> scan every text field; pull_request_create also pushes, so outgoing commits too
+#                                                                   (tool list: the matcher in ~/.claude/settings.json)
 # The rule itself is in ~/.claude/CLAUDE.md, "Git attribution".
 # Verify: ~/.claude/hooks/no-ai-trace.sh --selftest
 JQ=/usr/bin/jq; [ -x $JQ ] || JQ=/opt/homebrew/bin/jq
 
 # `claude` preceded by `.`, `/` or a word char, or followed by `-`, a word char or `.ext`, is a path or
 # identifier (~/.claude, claude.sh), not a mention. Product and model names are mentions in any position.
-TRACE='co-authored-by|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
+TRACE='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|codex|gemini|cursor|devin|aider)|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
 
 # Command boundary: line start or any char that cannot continue a word, so `sh -c 'git ...'`,
 # `$(git ...)` and `/usr/bin/git` match while `.git` and `legit` do not.
@@ -92,6 +94,15 @@ check() {
   return 0
 }
 
+# T3 tool call: $1 tool name, $2 hook input JSON, $3 cwd. url, repository, projectId and key say where, not what.
+check_mcp() {
+  local text; text=$($JQ -r '.tool_input | del(.url, .repository, .projectId, .key) | .. | strings' <<<"$2") ||
+    deny "T3 tool input is unreadable, so its text cannot be checked."
+  hit <<<"$text" && deny "AI trace in PR/issue/comment text. CLAUDE.md: nothing that reaches a remote may name Claude, Anthropic or an AI tool. Rewrite it."
+  [ "$1" = mcp__t3-code__pull_request_create ] && check 'git push' "$3"
+  return 0
+}
+
 if [ "$1" = --selftest ]; then
   T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; export HOME="$T/home"
   mkdir -p "$T/home" "$T/sub" "$T/a b" "$T/hooks"
@@ -104,7 +115,7 @@ if [ "$1" = --selftest ]; then
   echo 'plain subject' >"$T/ok.txt"
   g() { git -C "$1" -c core.hooksPath=/dev/null -c user.name=sol -c user.email=s@x "${@:2}" >/dev/null 2>&1; }
   for r in dirty det clean; do git init -q "$T/$r"; g "$T/$r" commit --allow-empty -m "base one"; done
-  g "$T/dirty" commit --allow-empty -m fix -m "Co-Authored-By: x <x@y>"
+  g "$T/dirty" commit --allow-empty -m fix -m "Co-Authored-By: Claude <x@y>"
   g "$T/det" checkout --detach; g "$T/det" commit --allow-empty -m "generated with x"
   # t want command [cwd under $T]
   t() { local want=$1 out got=allow; out=$(check "$2" "$T${3:+/$3}"); [ -n "$out" ] && got=deny
@@ -200,7 +211,25 @@ EOF'
   t deny  'git push' clean
   t allow 'git status'
   git config --global core.hooksPath "$T/hooks"
-  # unreadable input: git and gh blocked, the rest allowed
+  # T3 tools, through the real entry point
+  # m want tool input-json [cwd under $T]
+  m() { local want=$1 out got=allow
+        out=$($JQ -n --arg t "mcp__t3-code__$2" --argjson i "$3" --arg c "$T${4:+/$4}" '{tool_name:$t,tool_input:$i,cwd:$c}' | bash "$0")
+        [ -n "$out" ] && got=deny
+        [ $got = $want ] && echo "ok   $want  $2 $3" || { echo "FAIL want $want got $got: $2 $3"; fail=1; }; }
+  m deny  pull_request_create '{"title":"fix","body":"made with claude"}' clean
+  m deny  pull_request_create '{"title":"fix","body":"plain"}' dirty
+  m allow pull_request_create '{"title":"fix","body":"plain"}' clean
+  m deny  pull_request_update '{"number":1,"title":"by Claude"}'
+  m allow pull_request_update '{"number":1,"title":"hook fix"}' dirty
+  m deny  pull_request_respond '{"body":"see https://claude.ai/share/x"}'
+  m deny  pull_request_review '{"verdict":"comment","comments":[{"path":"a.c","line":1,"body":"Generated with x"}]}'
+  m deny  create_issue '{"title":"x","labels":["claude"]}'
+  m deny  comment_on_issue '{"key":"1","body":"by claude"}'
+  m allow comment_on_issue '{"url":"https://github.com/anthropics/claude-code/issues/1","body":"same here"}'
+  printf '{"tool_name":"mcp__t3-code__create_issue","tool_input":{"title":"x' | bash "$0" 2>/dev/null
+  [ $? = 2 ] && echo "ok   block bad JSON from a T3 tool" || { echo "FAIL bad JSON from a T3 tool not blocked"; fail=1; }
+  # unreadable input: git, gh and T3 tools blocked, the rest allowed
   printf '{"tool_input":{"command":"git commit -m x' | bash "$0" 2>/dev/null
   [ $? = 2 ] && echo "ok   block bad JSON carrying git" || { echo "FAIL bad JSON carrying git not blocked"; fail=1; }
   printf '{"tool_input":{"command":"ls' | bash "$0" 2>/dev/null
@@ -209,12 +238,14 @@ EOF'
 fi
 
 input=$(cat)
-# No jq or unparseable input: the command cannot be inspected. Block git and gh (exit 2), let the rest through.
+# No jq or unparseable input: the command cannot be inspected. Block git, gh and T3 tools (exit 2), let the rest through.
 cmd=$($JQ -r '.tool_input.command // empty' <<<"$input" 2>/dev/null) || {
-  grep -qE "${B}(git|gh)([^[:alnum:]_.-]|$)" <<<"$input" || exit 0
-  echo "no-ai-trace: hook input unreadable (jq missing or bad JSON), so git and gh are blocked until it can be checked." >&2
+  grep -qE "${B}(git|gh)([^[:alnum:]_.-]|$)|mcp__t3-code__" <<<"$input" || exit 0
+  echo "no-ai-trace: hook input unreadable (jq missing or bad JSON), so git, gh and T3 writes are blocked until it can be checked." >&2
   exit 2
 }
 cwd=$($JQ -r '.cwd // empty' <<<"$input"); [ -n "$cwd" ] || cwd=$PWD
+tool=$($JQ -r '.tool_name // empty' <<<"$input")
+case $tool in mcp__t3-code__*) check_mcp "$tool" "$input" "$cwd"; exit 0 ;; esac
 [ -n "$cmd" ] && check "$cmd" "$cwd"
 exit 0

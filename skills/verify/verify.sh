@@ -52,7 +52,7 @@ selftest() {
 
 # Same pattern as ~/.claude/hooks/no-ai-trace.sh and hooks/git/run, so a message the trace
 # guards accept (`claude.sh pill tick`, a file name) is not refused here. Keep the three in step.
-TRACE='co-authored-by|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
+TRACE='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|codex|gemini|cursor|devin|aider)|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
 
 repo=.; [ "$1" = -C ] && { repo=$2; shift 2; }
 msg=$1; fail=0

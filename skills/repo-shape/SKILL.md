@@ -36,7 +36,7 @@ identifiers keep their case — `SET_VELOCITY_LIMIT` | `printer.cfg` | `PA0` | `
 README
 name | blank | one-line keyword summary | blank | labelled blocks
 blocks: what it is | docs map | state | gotchas
-no github link | no license line | no badges | no emoji | no titles
+no github link | license only as `license mit` last line | no badges | no emoji | no titles
 
 commits
 lowercase | two to four words | subject only | no body | no trailers | no `type(scope):`
@@ -60,6 +60,12 @@ big brand names — use the model number, or what the part does, so it stays buy
   keep a brand only where it is an identifier something resolves by —
   a profile `inherits` string | an upstream filename | a real url
 check grammar after de-branding — blind replacement leaves "the stock the vendor one"
+
+watermark | every repo with a remote, public or private
+- LICENSE mit | `Copyright (c) <year> SolRaze` | credit required on any copy
+- fork of upstream: keep its license untouched | add `Copyright (c) <year> SolRaze` for own changes in NOTICE
+- readme last line `license mit`
+- no license = all rights reserved | pick that only when nobody may reuse it
 
 before publishing
 public repo under `SolRaze` is read with none of this tree's context | ship the artefact, not the workspace

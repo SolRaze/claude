@@ -8,7 +8,7 @@
 # knave runs a copy of this file as /usr/local/share/git-hooks/run, set by `git config --system
 # core.hooksPath` there, with the server-side names symlinked too. Copy it over after an edit:
 #   scp ~/.claude/hooks/git/run knave:/tmp/r && ssh knave 'sudo install -m 755 /tmp/r /usr/local/share/git-hooks/run && rm /tmp/r'
-TRACE='co-authored-by|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
+TRACE='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|codex|gemini|cursor|devin|aider)|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
 hit() { grep -qiE "$TRACE"; }
 no() { echo "$name: $1" >&2; exit 1; }
 VERIFY=${VERIFY:-$HOME/.claude/skills/verify/verify.sh}
@@ -27,6 +27,8 @@ selftest() {
         if [ "$got" = "$want" ]; then echo "ok   $label"; else echo "FAIL $label"; fail=1; fi; }
   t 0 "commit plain message"        g commit --allow-empty -m "hook fix"
   t 1 "commit trailer"              g commit --allow-empty -m "x" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+  t 1 "commit other AI trailer"     g commit --allow-empty -m "x" -m "Co-authored-by: Copilot <copilot@github.com>"
+  t 0 "commit human trailer"        g commit --allow-empty -m "x" -m "Co-authored-by: Jo Doe <jo@example.org>"
   t 0 "commit path mention"         g commit --allow-empty -m "claude.sh pill tick"
   t 0 "push clean"                  g push a HEAD:refs/heads/main
   raw commit --allow-empty -m "made with claude"

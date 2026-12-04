@@ -73,7 +73,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "^(Bash|mcp__t3-code__(pull_request_(create|update|merge|respond|review)|create_issue|comment_on_issue))$",
         "hooks": [
           {
             "type": "command",

@@ -49,4 +49,4 @@ gotchas
 
 - renaming a folder orphans its store under the old slug — burn by `<name>`, not by path, once a folder has moved
 - `session` and `<path>` resolve symlinks first: `~/.config/zsh` burns the `-Users-sol-Projects-Code-dotfiles-zsh` store
-- `autoMemoryEnabled` is `false` in `~/.claude/settings.json`, so the stores are a dormant archive; burning one changes nothing in a live session until that flag goes back on
+- with `autoMemoryEnabled` on, a burned store is gone from the next session started in that cwd; the running session keeps the copy it loaded at start
