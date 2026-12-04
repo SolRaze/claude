@@ -8,6 +8,7 @@ half shipped = most common reason UI feels unfinished
 - active: `transform: scale(0.97)` or 1px translate, 100 to 160ms
 - disabled: looks disabled (reduced contrast, `cursor: not-allowed`) | real `disabled` attribute | explains why when not obvious (tooltip or helper text) | prefer enabling + validating over disabling submit with no explanation
 - loading: control keeps size | label swaps to spinner or "Saving…" | double submission blocked
+- size holds across states: alternate labels stacked in one grid cell, idle ones `visibility: hidden` | border present in every state, transparent until used | bold-on-select reserves bold width
 
 accessibility structure
 - skip link first in tab order | landmarks (`header`, `nav`, `main`, `footer`) | one `h1`, no skipped heading levels
@@ -30,6 +31,7 @@ forms
 - format requirements before typing (password rules visible while typing)
 - validate on blur + submit, not every keystroke | clear error as soon as fixed
 - error next to field: text + icon + color | linked `aria-describedby` | announced `aria-live` | what is wrong + how to fix: "Enter a date after 1 Jan 2026", not "Invalid input"
+- error line never moves the submit button under the pointer | reserve one line below each field
 - submit failure: keep everything typed | focus first invalid field | long forms add error summary with links
 - accept liberal input + normalize (Postel): spaces in phone numbers + IBANs | comma or dot decimals | trailing whitespace in emails
 - long forms: steps + progress indicator | autosave drafts | warn before discarding unsaved changes
@@ -63,9 +65,16 @@ tables and lists
 empty, loading, error, success
 - empty (first use): what appears here | why useful | one primary action | optional example or template | distinguish first use, cleared, no search results ("No results for 'xyz'. Clear filters"), no permission, failed to load
 - loading: skeleton in final layout's shape for content over ~300ms | spinner only inside small controls | progress with steps or time over ~10s | never fake progress
+- skeleton bars sit in the full `line-height` box, same padding + optional lines as real row | refetch (filter, sort, page) keeps old rows on screen, never collapses to spinner
+- late content never inserts above what is being read | banner overlays or is there at first paint | "3 new" pill, insert on click
 - error: what failed | why if known | way out (Retry, Go back, Contact) | keep user's data | no raw error codes as main message
 - success: outcome + next step ("Invoice sent to Ona. View invoice") | routine stays quiet (inline check, toast) | milestone may celebrate briefly
 - offline + slow: say so | queue actions if possible | retry automatically with feedback
+
+platform first | before a library or JS
+- Baseline, use: `popover` | `<dialog>` | `command` + `commandfor` buttons open both without JS | exclusive `<details name>` | `field-sizing: content` grows textarea | `:has()` | `@scope` | container style queries | `scrollbar-gutter: stable`
+- not Baseline, enhancement only, works without: anchor positioning | `appearance: base-select` | `<dialog closedby>` | `interestfor` | `interpolate-size` | `corner-shape` | `text-box`
+- recheck before moving an item, blogs get these wrong: `curl -fsSL https://unpkg.com/web-features/data.json | jq '.features["anchor-positioning"].status'` | `baseline` `false`, `low` (new), `high` (30 months)
 
 cards
 - repeated, self-contained objects | not default wrapper for every section

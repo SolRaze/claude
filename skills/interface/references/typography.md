@@ -15,7 +15,7 @@ weights and families
 - 3 to 4 weights max, fixed jobs: 400 body | 500 labels/UI | 600 headings | 700 rare emphasis
 - pair real contrast (grotesk + serif, geometric + humanist) | two similar sans look like a mistake
 - product UI: one good sans carries everything | marketing earns separate display face
-- headline emphasis: italic or heavier weight of same family, never different family
+- headline emphasis: line break, size step or whole line in one weight | one word set italic, bold or coloured reads generated, only when brief asks | never different family
 
 choosing faces
 licence required = use only if project already owns it

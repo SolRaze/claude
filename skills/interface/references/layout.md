@@ -6,7 +6,7 @@ diagnose structure before decorating
 
 spacing
 - scale + grouping values per SKILL.md | semantic names (`--space-xs` .. `--space-3xl`) in tokens
-- proximity (Gestalt): inside group clearly smaller than between groups | label to input 4 to 8px | field to field 16 to 24px | group to group 32 to 48px | section to section 64 to 160px
+- proximity (Gestalt): inside group clearly smaller than between groups | label to input 4 to 8px | field to field 16 to 24px | group to group 24 to 48px | section to section 64 to 160px
 - rhythm: alternate tight + generous | equal spacing flattens hierarchy
 - separate with space first, then 1px divider, then container | cards only for actual objects (product, project, message)
 - never cards inside cards | inner level uses spacing + dividers
@@ -37,7 +37,7 @@ responsive
 - restructure, not shrink: reorder by importance | collapse secondary | tables to stacked cards | sidebars to drawers or bottom sheets
 - container queries (`@container`) for components in varying widths
 - fluid `clamp()` reduces breakpoints
-- full-height: `min-height: 100dvh`, never `100vh` (mobile browser bars)
+- full-height: app shell, overlay `100dvh` | hero, page section `min-height: 100svh`, `dvh` resizes mid-scroll as browser bar collapses | never `100vh`, never `100vw` (counts the scrollbar)
 - no horizontal scroll at 320px | check landscape on phones
 - detect input, not device: `@media (hover: hover) and (pointer: fine)` for hover | `(pointer: coarse)` for larger targets | nothing important depends on hover
 - fixed headers + footers reserve space | `scroll-padding-top` so focused + anchored content is not obscured (WCAG 2.4.11)
@@ -50,6 +50,10 @@ mobile and touch
 - safe areas: `viewport-fit=cover` in viewport meta + `padding: max(1rem, env(safe-area-inset-bottom))` for edge bars
 - inputs 16px font minimum, avoids iOS zoom | correct `type`, `inputmode`, `autocomplete` for right keyboard
 - no horizontal swipe for primary content (conflicts with system back)
+- `touch-action: manipulation` on controls | gesture surface names the axis browser keeps: carousel `pan-y`, vertical sheet handle `pan-x`, `none` only when it owns every axis
+- `-webkit-tap-highlight-color: transparent` only with own `:active` state | `user-select: none` + `-webkit-touch-callout: none` on controls, never content
+- keyboard open: `interactive-widget=resizes-content` in viewport meta shrinks layout on Android | `enterkeyhint` names the return key
+- sticky hover, tap delay, safe areas, keyboard do not show in emulation | real phone or state as unchecked
 
 specific layouts
 - dashboard: one key question per screen | KPI row 3 to 5 decision-driving numbers | charts below | tables last | filters persistent + visible

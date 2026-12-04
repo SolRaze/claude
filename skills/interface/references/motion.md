@@ -64,6 +64,7 @@ values assume mass 1 | bounce = 1 - damping ratio | ratio = damping / (2 * sqrt(
 | Drag release | stiffness 200 / damping 20, keep velocity |
 
 bounce 0 to 0.3 | above looks broken
+CSS-only spring: `linear()` easing with points generated from the spring | fixed duration, keeps no velocity, so never for drag release
 
 patterns
 - enter: opacity 0 to 1 + translateY 8 to 16px to 0 | optional blur 4px to 0 for softer premium | exit smaller: translateY -4 to -8px, opacity 0
@@ -77,13 +78,14 @@ patterns
 - lists + stagger: 30 to 80ms between items | total under 500ms | only lists that read as lists | once per view | never blocks interaction
 - accordion + height: `grid-template-rows: 0fr` to `1fr` | `interpolate-size: allow-keywords` with `height: auto` only as progressive enhancement, not Baseline, height snaps where unsupported | no px height | rotate chevron in parallel
 - layout changes: FLIP or Motion `layout` prop for small isolated shifts | `layoutId` for shared-element morphs (card to detail) | no `layout` on huge subtrees
-- page transitions: View Transitions API (`document.startViewTransition`, cross-document `@view-transition { navigation: auto; }`) | crossfade 200 to 300ms + shared elements
+- page transitions: View Transitions API (`document.startViewTransition`, Baseline; cross-document `@view-transition { navigation: auto; }`, not in Firefox, plain navigation there) | crossfade 200 to 300ms + shared elements
 - skeletons: shimmer sweep 1.2 to 2s linear, low contrast (base 6 to 10%, highlight +4 to 6% lightness), or gentle opacity pulse | swap with short fade, no layout jump
 - numbers: count up only celebratory or summary, 600 to 1000ms ease-out, tabular numerals, rounded values | never numbers users scan repeatedly
 - scroll reveal: once (`viewport: { once: true }`) | 16 to 24px | 400 to 600ms | trigger 15 to 20% into view | visible without JavaScript | not every section same way
-- scroll-linked: CSS `animation-timeline: view()` / `scroll()` + IntersectionObserver fallback | never `window.addEventListener('scroll')` driving styles | parallax under ~100px total, never on text, off on mobile + reduced motion
+- scroll-linked: CSS `animation-timeline: view()` / `scroll()`, Baseline since 2026-10, inside `@supports (animation-timeline: view())` | content visible without it | never `window.addEventListener('scroll')` driving styles | parallax under ~100px total, never on text, off on mobile + reduced motion
 - hold to confirm: `clip-path: inset(0 100% 0 0)` to `inset(0 0 0 0)` over 1.5 to 2s linear while pressed | snap back 200ms on release
 - drag to dismiss: on distance OR velocity (fast flick) | rubber-band past bounds | pointer capture | also offer a button (WCAG 2.5.7)
+- drag phases: pointer down = 1:1, no easing, no spring | release = spring seeded with release velocity | backdrop + linked values derived from drag progress, never animated beside it | leaves along the axis it entered
 - error shake: 3 cycles ±6 to 10px, 300 to 400ms, once | pair with text message
 - success: check draws (stroke-dashoffset) 200 to 300ms after container settles | milestone confetti under 1s, real milestones only
 
@@ -101,8 +103,10 @@ performance
 - `will-change: transform` only right before + during animation, handful of elements | never `will-change: all`
 - blur under ~8 to 12px, short, small areas | large or continuous `backdrop-filter` kills scrolling on mid-range phones
 - never read layout (`getBoundingClientRect`, `offsetHeight`) + write styles in same frame repeatedly | batch reads, then writes
+- motion during navigation, fetch or hydration: CSS or WAAPI | rAF + Motion `layout` run on the main thread and stall with it | Motion `x`, `y`, `scale` shorthands accelerate from 14.2, older versions need the full `transform` string
 - pause loops + canvases off-screen (IntersectionObserver) or tab hidden (`visibilitychange`)
 - drag: set `element.style.transform` directly, no CSS variables on parent every frame
+- a value that changes many times a second (playhead, pad poll, pointer, scroll offset) is read only by the leaf that draws it | never held in state an always-mounted view observes | writes to storage and system surfaces throttled to what a person can see, once a second or on pause
 - budget: 60fps (16.7ms per frame) | fewer than ~20 moving elements per viewport | 1 to 2 animated properties per element on mobile
 
 tool choice

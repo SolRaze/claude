@@ -53,6 +53,8 @@ contrast | WCAG 2.2 AA
 | Disabled controls | exempt, must still look disabled, not invisible |
 
 - check every state: hover, pressed, selected | text over images (scrim or gradient overlay) | both themes
+- target stays WCAG 2.2 ratios | WCAG 3 draft has no contrast algorithm chosen | APCA an extra check on dark themes, never a replacement
+- label on a user-picked or data-driven fill: `contrast-color()`, Baseline since 2026-04, returns black or white only | mid-tone fills still measured
 - color never only signal | pair with icon, text, shape, position | no red/green-only distinctions (8% of men have a color vision deficiency)
 - semantic color stays semantic | red errors + destructive only | green success
 - `@media (forced-colors: active)`: keep borders + focus visible, use system colors, no meaning in background alone
@@ -81,7 +83,7 @@ dark mode
   }
 }
 ```
-manual dark override: same declarations under `:root[data-theme="dark"]`
+manual dark override: same declarations under `:root[data-theme="dark"]` | or one set of `light-dark(light, dark)` tokens, override switches only `color-scheme`
 - elevation goes lighter, not shadowier
 - accents: desaturate 10 to 20% + raise lightness, stops vibration
 - no pure white body on pure black

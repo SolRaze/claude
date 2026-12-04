@@ -1,6 +1,6 @@
 ---
 name: interface
-description: One complete UI/UX and motion design skill for any interface work. Use it to design, build, redesign, polish or review web and mobile UI (landing pages, SaaS apps, dashboards, forms, onboarding, e-commerce, portfolios, native iOS/Android screens) and game or canvas menus, launchers and controller button prompts. Covers design direction, typography, color, layout, components and states, UX copy, motion and animation (durations, easing, springs, reduced motion, performance), UX laws (Jakob, Hick, Fitts, Doherty, Gestalt, Tesler, Postel, Peak-End), accessibility numbers, AI-slop tells to avoid, a scored review method, and sol's own design taste translated so strangers can still use it.
+description: UI/UX and motion design for any interface work. Use it to design, build, redesign, polish or review web and mobile UI (landing pages, SaaS apps, dashboards, forms, onboarding, e-commerce, portfolios, native iOS/Android screens) and game or canvas menus, launchers and controller button prompts. Covers design direction, typography, color, layout, components and states, UX copy, motion and animation, UX laws, accessibility numbers, AI-slop tells, a scored review method, a measured floor audit and sol's design taste.
 ---
 
 interface
@@ -11,6 +11,8 @@ this file holds workflow + every shared number | references hold detail | load o
 references
 - references/taste.md sol's design philosophy | what sol likes + rejects | translation that keeps it intuitive | stranger test
 - references/direction.md contract detail | dials | product presets | redesign | page pacing | native
+- references/ps2-memcard.md PS2 memory card browser look | memcard themes only
+- references/game-menus.md console + game menus, box + disc art 2000s to 2020s | structure, colours, motion times | how a reference becomes a build
 - references/styles-catalog.md named visual styles | only when brief names a style or asks for options
 - references/typography.md fonts | scale | line length | numerals
 - references/color.md palette strategy | OKLCH | contrast | dark mode
@@ -21,7 +23,8 @@ references
 - references/anti-slop.md machine-made tells + alternatives
 - references/laws.md UX laws | Nielsen heuristics | Norman principles
 - references/review.md critique | required passes | scores | personas | hardening | pre-ship checklist
-- references/console.md Play surfaces | TV layout | selection light | controller mapping | button prompts | hybrid DOM + canvas | build order | input testing | scripts/shot.mjs headless state shots
+- references/console.md Play surfaces | TV layout | selection light | controller mapping | button prompts | hybrid DOM + canvas | build order | input testing | scripts/shot.mjs headless state shots, stub pad steps
+- scripts/floor.js the floor below measured on the rendered page | run as the `floor` step of scripts/shot.mjs
 
 load by task
 | Task | Load |
@@ -32,6 +35,8 @@ load by task
 | Review | review, taste | plus file behind each finding |
 | Play surface | console | plus above by task |
 | Named style or options | styles-catalog |
+| memcard theme, PS2 browser look | ps2-memcard |
+| Console or game menu look, box or disc art | game-menus, console |
 | Final pass on generated UI | anti-slop |
 
 slash companions | manual only
@@ -52,6 +57,7 @@ workflow
 1 read before design
 - read design doc | tokens | theme file | one representative screen
 - brief names existing game, film or product | capture real source before contract: own screenshots first | shipped assets next: textures, fonts, sounds, strings | web last | references/direction.md
+- study capture per text role + per state: crop at 4x, name fill, border, halo or shadow, background behind it | sample colours from clean frames, filmed screens only for layout | rules from crops, never from a whole-frame glance
 - capture from build carrying the named look | deployed build may lag source theme, check before matching it
 - name surface mode | decides most later choices
   - Persuade | landing, pricing, campaign | understand + act within seconds
@@ -78,7 +84,7 @@ how to fill each line + presets: references/direction.md
 - text contrast 4.5:1 | large text + UI parts 3:1 | touch targets 44px+ | 24px absolute minimum with spacing
 - body text 16px+ on Persuade + Read | Operate body 14px+ | mobile inputs always 16px+
 - all states: default, hover, focus-visible, active, disabled, loading, empty, error, success
-- responsive 320px to 1440px+ | no horizontal scroll | `min-h-dvh` not `100vh` | safe-area insets on mobile
+- responsive 320px to 1440px+ | no horizontal scroll | `dvh` app shell, `svh` hero, never `100vh` | safe-area insets on mobile
 - spacing, type, color, radius, shadow from tokens | no magic numbers
 - motion: transform + opacity by default, exceptions in references/motion.md | ~150 to 300ms in product UI | reduced-motion path in same commit
 - real content shapes: long names | empty lists | 1,000 rows | slow network | errors
@@ -88,6 +94,7 @@ how to fill each line + presets: references/direction.md
 
 4 verify | bounded loop
 - check mobile (375px) + desktop (1440px) | light + dark if both exist | screenshot when tools allow | otherwise read computed values
+- floor measured, never eyeballed: `node scripts/shot.mjs <url> <out.png> 375 812 floor`, again at `1440 900` | `floor:<minText>,<minTarget>` for another surface, `floor:21,44` on a TV frame | every FAIL line fixed or stated | also reads placeholder + field edge contrast, phone input size, heading order, focusable inside `aria-hidden`, CLS on an unthrottled load | it reads the DOM: canvas-painted text, pseudo-element hit areas and focus rings stay a hand check
 - visible tab | settled state, never mid-animation | separate browser profile when user's data lives in default one | user's data never deleted by a test
 - brief names existing look: render beside capture at same size | one image, both shown | every difference fixed or stated
 - run pre-ship checklist references/review.md | fix batch, check once more, stop | two rounds ceiling
@@ -101,7 +108,7 @@ numbers | single source | references add detail, never different values
 | Line height | body 1.5 to 1.7, headings 1.05 to 1.25, big display 0.95 to 1.1 |
 | Type scale | 1.125 to 1.2 ratio product UI, 1.25 to 1.333 marketing |
 | Spacing | 4px base; steps 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 160 |
-| Grouping | inside group 4 to 12px, between groups 24 to 48px, between sections 64 to 160px |
+| Grouping | label to input 4 to 8px, inside group 4 to 12px, field to field 16 to 24px, between groups 24 to 48px, between sections 64 to 160px |
 | Contrast | 4.5:1 text, 3:1 large text (24px or 18.66px bold), icons, input borders, focus rings |
 | Touch target | 44x44pt iOS, 48x48dp Android, WCAG 2.2 AA min 24x24 CSS px, 8px between targets |
 | Min width | no horizontal scroll at 320px; check 375px, 1440px |
@@ -118,7 +125,7 @@ ten AI-made tells | full list references/anti-slop.md
 2. three identical icon + title + text cards as page structure
 3. centered hero over dark gradient, no real visual, "trusted by" logo row inside
 4. Inter or default sans as display face on brand page | reflex cream background + high-contrast serif + terracotta
-5. eyebrow labels + "01 / 02 / 03" above every section
+5. eyebrow labels, small text above a heading, banned everywhere | "01 / 02 / 03" above every section
 6. emoji or random glyphs as icons | mixed icon families
 7. fake dashboards from divs | fake-precise numbers (99.97%, 4.1x) | "John Doe" testimonials
 8. cards inside cards | colored left-border callouts | everything in soft-shadowed rounded box

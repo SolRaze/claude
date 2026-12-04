@@ -13,20 +13,24 @@ visual tells
 - thick colored left border on callouts, alerts, list items
 - hard offset "neo-brutalist" shadows (4px 4px 0 black) on otherwise soft design
 - sparklines, progress rings, fake charts as decoration instead of real data
-- monospace everywhere to look "technical" with no code or data
+- monospace everywhere to look "technical" with no code or data | mono reserved for small labels + meta rows counts too
+- one word of the headline in italic, bold or accent color
+- one radius + same soft grey shadow on everything regardless of hierarchy
+- framework default swatches as brand: indigo-500, violet-600, slate-900
+- illustration of an object, person or scene drawn in inline SVG or CSS | photo, real product or type instead
 - emoji or Unicode glyphs as icons | mixed icon families | generic user-silhouette avatars
 - fake product screenshots from divs (fake terminals, task lists, dashboards)
 - unthemed leftovers beside custom design: blue selection | default focus ring | native controls in wrong `color-scheme` or `accent-color` | native scrollbars + date inputs stay native, only themed
 - three "designed" looks used as reflexes
-  1. warm cream background + high-contrast serif + terracotta/brass accent
-  2. near-black + one acid neon accent + glowing borders
+  1. warm cream background (near `#F4F1EA`) + high-contrast serif + terracotta/brass accent (near `#D97757`)
+  2. near-black + one acid green or vermilion accent + glowing borders
   3. newspaper hairlines + italic display serif + tiny tracked mono labels
 - Inter or system sans as brand landing display face | overused "designer" faces picked by habit: Fraunces, Playfair Display, Instrument Serif, Space Grotesk, Syne
 - light/dark chosen by category ("dev tool = dark") instead of user's scene
 - theme from name not source | Bloodborne from memory: blood-red band, bone text, teal art | Bloodborne captured: greyscale art, white text, thin gold streak, slate row with pale gold border
 
 layout tells
-- eyebrow label above every heading ("FEATURES", "HOW IT WORKS") | at most one eyebrow per three sections
+- eyebrow label, small text above a heading ("FEATURES", "HOW IT WORKS") | banned, never one | heading carries it alone, or cut the words
 - section numbers "01 / 02 / 03" when content is not a real sequence
 - "big headline left, small paragraph right" as every section header
 - six identical image-left/text-right rows in a row
@@ -35,6 +39,7 @@ layout tells
 - trust strip, pricing teaser, bullet list crammed into hero
 - hero overflowing first viewport | 4-line headline
 - "scroll to explore" cues | rotated vertical text | decorative crosshairs + grid lines as filler
+- page ending on an email sign-up nobody asked for | end on what visitor came to do
 - two marquees on one page | marquee as filler
 
 copy tells
@@ -44,7 +49,7 @@ copy tells
 - lorem ipsum | "Your text here" | headings describing the section ("Our Features")
 - three adjectives in a row ("fast, secure and reliable") | headlines fitting any product
 - mixed registers (marketing hype + technical jargon + poetry)
-- em dashes everywhere | over-used middle dots as separators
+- em dashes everywhere | over-used middle dots as separators | "WORD: fragment" labels | arrow appended to every link + button
 - "Get started", "Learn more", "Sign up", "Try it free" all on one page for same action
 
 motion tells
@@ -54,6 +59,7 @@ motion tells
 - custom cursors + magnetic buttons on normal product site
 
 instead
+- a ban alone moves the model to the next default | name what replaces it
 - palette, type, one signature element from subject's own world (`direction.md`)
 - structure from content | 2 features show 2 | hero feature goes big
 - real assets: screenshots, photos, product UI, custom illustration in one style | missing asset: ask or leave marked placeholder, never cover with gradients

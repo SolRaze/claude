@@ -64,7 +64,7 @@ layout and type
 - [ ] hero fits viewport | headline 2 lines max on desktop | one primary CTA visible without scrolling
 - [ ] spacing from scale | groups separated by space | no cards in cards
 - [ ] body size per surface mode (SKILL.md) | measure under 75ch | headings balanced | tabular numerals on data
-- [ ] at most one eyebrow per three sections | no repeated layout family back to back
+- [ ] no eyebrow label above any heading | no repeated layout family back to back
 
 color and accessibility
 - [ ] contrast 4.5:1 text | 3:1 large text, icons, input borders, focus
@@ -88,17 +88,20 @@ motion
 - [ ] reduced-motion path written | loops pause off-screen + pause control if over 5s
 
 responsive and performance
-- [ ] no horizontal scroll at 320px | checked 375px, 1440px, landscape phone | `dvh` not `vh`
+- [ ] no horizontal scroll at 320px | checked 375px, 1440px, landscape phone | `dvh` shell, `svh` hero, no `vh`
 - [ ] touch targets 44px+ | primary action in thumb reach on mobile | safe areas respected
+- [ ] `scripts/shot.mjs` `floor` step passes at 375 and 1440, a Play surface at its TV frame | each FAIL line fixed or stated
 - [ ] persistent controls same place across views | nothing overlaps at any checked size
 - [ ] LCP < 2.5s, INP < 200ms, CLS < 0.1 | images sized with `aspect-ratio` | fonts preloaded + subset
+- [ ] nothing moves unasked after load: slow network + cold cache, label swaps, counters 9 to 10, late banners, errors, scrollbar appearing
+- [ ] static build checked on the wire, not in the config: `curl --compressed -so /dev/null -D - <url>` shows `Content-Encoding` on JS, CSS, wasm and meshes | content-hashed files `Cache-Control: immutable` | entry HTML `no-store` | a proxy in front may compress `text/html` only
 - [ ] no console errors, unused imports, `any` left from build
 
 sound (when surface has it)
 - [ ] source's own sounds when they exist | move, confirm, cancel each distinct | mute control | silent fallback without audio server
 
 hardening inputs
-100+ character names | emoji | RTL text | CJK | Lithuanian diacritics | empty strings | 0 + negative numbers | 1,000+ list items | offline | 3G throttling | rapid double submit | forced API 500 | expired session | every empty state
+100+ character names | one-letter name | unbreakable email + URL | emoji, avatar initials from emoji-first name | value 1 in plurals | avatar 404 | live values `99` to `100` | RTL text | CJK | Lithuanian diacritics | empty strings | 0 + negative numbers | 1,000+ list items | offline | 3G throttling | rapid double submit | forced API 500 | expired session | every empty state
 
 bounded verification
 batch inspection (desktop + mobile together) | fix batch | one confirming round | stop
