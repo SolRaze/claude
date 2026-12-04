@@ -54,7 +54,7 @@ cd "$root" || exit 0
 # Someone else's repo is not linted: an upstream clone has remotes and none of them is sol's.
 # hooks/git/run holds the same pattern.
 remotes=$(git remote -v 2>/dev/null)
-[ -n "$remotes" ] && ! grep -qiE 'SolRaze|knave[:/]|/srv/git/' <<<"$remotes" && exit 0
+[ -n "$remotes" ] && ! grep -qi 'SolRaze' <<<"$remotes" && exit 0
 stamp="$(git rev-parse --absolute-git-dir)/claude-verify-stamp"
 # Created before the file list is read, moved into place only on a pass.
 new=$(mktemp "$stamp.XXXXXX") || exit 0

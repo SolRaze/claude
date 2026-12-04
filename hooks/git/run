@@ -5,15 +5,12 @@
 # Each name then chains to the repo's own .git/hooks/<name>, which core.hooksPath would otherwise
 # shadow. A repo hook under a name with no symlink here does not run: add the symlink.
 # TRACE matches no-ai-trace.sh and skills/verify/verify.sh; keep the three in step.
-# knave runs a copy of this file as /usr/local/share/git-hooks/run, set by `git config --system
-# core.hooksPath` there, with the server-side names symlinked too. Copy it over after an edit:
-#   scp ~/.claude/hooks/git/run knave:/tmp/r && ssh knave 'sudo install -m 755 /tmp/r /usr/local/share/git-hooks/run && rm /tmp/r'
 TRACE='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|codex|gemini|cursor|devin|aider)|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
 hit() { grep -qiE "$TRACE"; }
 no() { echo "$name: $1" >&2; exit 1; }
 VERIFY=${VERIFY:-$HOME/.claude/skills/verify/verify.sh}
 # A remote that marks a repo as sol's; a repo with no remote is sol's too. verify-stop.sh holds the same pattern.
-OURS='SolRaze|knave[:/]|/srv/git/'
+OURS='SolRaze'
 
 selftest() {
   local d here; d=$(mktemp -d); here=$(cd "$(dirname "$0")" && pwd)
@@ -39,7 +36,7 @@ selftest() {
   t 1 "push traced annotated tag"   g push b v1
   if [ -x "$VERIFY" ]; then
     t 0 "agent commit, someone else's clone" v commit --allow-empty -m "Their Subject Line In Their Own Style"
-    raw remote add own knave:/srv/git/x.git
+    raw remote add own https://github.com/SolRaze/x.git
     t 1 "agent commit, five words"         v commit --allow-empty -m "one two three four five"
     t 0 "agent commit, shaped message"     v commit --allow-empty -m "hook fix"
     t 0 "agent commit, override"           v -c verify.skip=true commit --allow-empty -m "one two three four five"

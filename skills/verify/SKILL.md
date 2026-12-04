@@ -15,7 +15,7 @@ Staged `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `MEMORY.md`, `raw-prompt.md`
 A currency amount in an added line or in the message is refused.
 Outside a git repo it exits 1. `verify.sh --selftest` runs its own cases.
 
-Enforced as well by git itself: `~/.claude/hooks/git/run` runs this script on `commit-msg` for every commit an agent session makes in one of sol's repos (no remote, or a `SolRaze` / knave remote). A merge, rebase, cherry-pick or revert and a clone of someone else's repo are skipped. One-commit override, only on sol's word: `git -c verify.skip=true commit ...`.
+Enforced as well by git itself: `~/.claude/hooks/git/run` runs this script on `commit-msg` for every commit an agent session makes in one of sol's repos (no remote, or a `SolRaze` remote). A merge, rebase, cherry-pick or revert and a clone of someone else's repo are skipped. One-commit override, only on sol's word: `git -c verify.skip=true commit ...`.
 
 Gotchas
 - Repos that track `.claude/` on purpose (the dotfiles stow tree) still fail; unstage or confirm with sol.
