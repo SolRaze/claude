@@ -5,8 +5,8 @@
 #   Cargo.toml    -> cargo check
 #   Package.swift -> swift build
 #   *.py / *.sh   -> ruff / shellcheck on the changed files, when installed
-# Runs only when a changed file is newer than the last pass (stamp in .git), so turns
-# that touch no code cost nothing. Each changed file is checked against its nearest manifest.
+# Runs only when a changed file is at least as new as the start of the last passing run (stamp
+# in .git), so turns that touch no code cost nothing and edits made mid-run are checked next time. Each changed file is checked against its nearest manifest.
 # Verify: ~/.claude/hooks/verify-stop.sh --selftest
 JQ=/usr/bin/jq; [ -x $JQ ] || JQ=/opt/homebrew/bin/jq
 export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
@@ -29,6 +29,12 @@ selftest() {
   [ -f "$d/.git/claude-verify-stamp" ] || { echo "FAIL no stamp"; return 1; }
   printf '{"scripts":{"lint":"exit 1"}}' >"$d/package.json"; touch -t 200001010000 "$d/package.json" "$d/a.js"
   "${hook[@]}" <<<"$in"; [ $? = 0 ] || { echo "FAIL ran with nothing newer than stamp"; return 1; }
+  printf '{"scripts":{"lint":"touch a.js"}}' >"$d/package.json"
+  "${hook[@]}" <<<"$in"; [ $? = 0 ] || { echo "FAIL lint that edits a file blocked"; return 1; }
+  printf '{"scripts":{"lint":"exit 1"}}' >"$d/package.json"; touch -t 200001010000 "$d/package.json"
+  "${hook[@]}" <<<"$in" 2>/dev/null; [ $? = 2 ] || { echo "FAIL file edited mid-run not rechecked"; return 1; }
+  ls "$d"/.git/claude-verify-stamp.* >/dev/null 2>&1 && { echo "FAIL temp stamp left behind"; return 1; }
+  printf '{"scripts":{"lint":"true"}}' >"$d/package.json"
   touch -t 200001010001 "$d/.git/claude-verify-stamp"
   mkdir -p "$d/pkg/a/src" "$d/pkg/a/node_modules"
   printf '{"scripts":{"typecheck":"exit 1"}}' >"$d/pkg/a/package.json"; echo 'x' >"$d/pkg/a/src/b.ts"
@@ -50,12 +56,15 @@ cd "$root" || exit 0
 remotes=$(git remote -v 2>/dev/null)
 [ -n "$remotes" ] && ! grep -qiE 'SolRaze|knave[:/]|/srv/git/' <<<"$remotes" && exit 0
 stamp="$(git rev-parse --absolute-git-dir)/claude-verify-stamp"
+# Created before the file list is read, moved into place only on a pass.
+new=$(mktemp "$stamp.XXXXXX") || exit 0
+trap 'rm -f "$new"' EXIT
 
 changed=()
 while IFS= read -r f; do
   f=${f:3}; f=${f##* -> }; f=${f#\"}; f=${f%\"}
   [ -f "$f" ] || continue
-  [ -f "$stamp" ] && [ ! "$f" -nt "$stamp" ] && continue
+  [ -f "$stamp" ] && [ "$f" -ot "$stamp" ] && continue
   changed+=("$f")
 done < <(git status --porcelain --untracked-files=all)
 [ ${#changed[@]} = 0 ] && exit 0
@@ -105,13 +114,14 @@ if command -v ruff >/dev/null && has '\.py$'; then
 fi
 
 if command -v shellcheck >/dev/null && has '\.(ba)?sh$'; then
-  sh=(); while IFS= read -r f; do sh+=("$f"); done < <(pick '\.(ba)?sh$')
-  run "shellcheck" shellcheck "${sh[@]}"
+  # zsh scripts carry .sh too; shellcheck cannot parse them (SC1071).
+  sh=(); while IFS= read -r f; do head -1 "$f" | grep -q zsh || sh+=("$f"); done < <(pick '\.(ba)?sh$')
+  [ ${#sh[@]} -gt 0 ] && run "shellcheck" shellcheck "${sh[@]}"
 fi
 
 if [ -n "$report" ]; then
   printf 'Checks failed on uncommitted work. Fix before finishing:\n%s' "$report" >&2
   exit 2
 fi
-touch "$stamp"
+mv -f "$new" "$stamp"
 exit 0
