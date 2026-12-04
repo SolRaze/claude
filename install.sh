@@ -25,13 +25,17 @@ while IFS=$'\t' read -r name repo path; do
 done
 
 # This repo's settings win on conflict, other keys survive, hooks are unioned per event.
+# The first backup is kept: later runs would overwrite it with merged settings.
 s=$D/settings.json
 [ -f "$s" ] || echo '{}' > "$s"
-cp "$s" "$s.bak"
+[ -e "$s.bak" ] || cp "$s" "$s.bak"
+[ ! -L "$s" ] || s=$(readlink -f "$s")
+t=$(mktemp "$s.XXXXXX")
 jq -s '.[0] as $a | .[1] as $b | ($a * $b) | .hooks =
   ([$a.hooks, $b.hooks] | map((. // {}) | to_entries) | add | group_by(.key)
    | map({key: .[0].key, value: (map(.value) | add | unique)}) | from_entries)' \
-  "$s.bak" "$R/settings.json" > "$s"
+  "$s" "$R/settings.json" > "$t" || { rm -f "$t"; echo "settings merge failed, $s unchanged" >&2; exit 1; }
+mv -f "$t" "$s"
 
 # Global git hooks: AI-trace check on commit-msg and pre-push. An existing hooksPath is kept.
 hp=$(git config --global core.hooksPath || true)

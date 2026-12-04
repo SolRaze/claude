@@ -4,7 +4,7 @@ personal config | skills | hooks | modes | output styles | settings | symlinked 
 
 install
 git clone https://github.com/SolRaze/claude && cd claude && ./install.sh
-existing files left alone and printed | settings merged | backup at settings.json.bak
+existing files left alone and printed | settings merged | first backup kept at settings.json.bak
 
 what it is
 - skills/  self-made skills
