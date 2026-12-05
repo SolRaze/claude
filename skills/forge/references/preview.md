@@ -1,23 +1,22 @@
----
-name: model-preview
-description: Render preview images of a 3D model, part, STL or blend in the one house style - all black on a black ground, lit edges, pale outline. Use for any model preview, part sheet, README or doc image of CAD, Blender or printed parts, in any project.
----
-
-model preview
+preview
 
 one look for every model image | every project | black parts, black ground, lit edges, pale outline
 never per-part hues | never a white, grey or gradient ground | never a second style beside it
 
 tool
-`preview.py` beside this file | headless Blender, Workbench, orthographic | saves nothing back to the blend
+`scripts/preview.py` in this skill | headless Blender, Workbench, orthographic | saves nothing back to the blend
 ```sh
-B=/Applications/Blender-cad.app/Contents/MacOS/Blender
-P=${CLAUDE_SKILL_DIR}/preview.py
+B=/Applications/Blender.app/Contents/MacOS/Blender
+P=~/.claude/skills/forge/scripts/preview.py
 T=/tmp/tiles; mkdir -p $T
 $B -b --factory-startup scene.blend -P $P -- scene $T name    # six sides of the open blend
 $B -b --factory-startup -P $P -- parts $T folder-of-stl       # six sides per STL
+$B -b --factory-startup -P $P -- review $T part.stl ...       # iso, under, bottom and a cut per STL, large
+$B -b --factory-startup -P $P -- mass $T part.stl ...         # filled outline per STL: front, left, top, iso
 ```
 tiles `<tag>--<view>.png` | views front, back, left, right, top, iso | scene 900 px, parts 300 px
+`review` views iso, under, bottom, cut | 900 px | cut halves the part at its middle across the longer side and looks in | own check before showing a part, not a doc sheet
+`mass` flat white shape on black, no edges | own check of the outline, never shown as a preview
 `scene` frames everything render-visible | a ground plane or prop widens the frame, set its `hide_render` first or frame by hand
 run from a directory with no stray `.py` | a local `re.py` or `json.py` shadows the stdlib
 
@@ -43,6 +42,7 @@ PNG8 at 96 colours keeps a sheet near 100 KB
 
 custom framing
 close-ups and odd angles | project script imports `camera()` and `shoot(scene, cam, mid, span, views, tag, out)` | style stays in `camera()`, never restyled per project
+import path `~/.claude/skills/forge/scripts`
 worked example `~/Projects/Devices/solder/devices/printer/model-preview.py` | sheets in `hardware/model/`
 
 real colours

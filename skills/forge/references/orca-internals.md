@@ -21,12 +21,12 @@ Orca has it | `support_interface_top_layers` | `support_interface_spacing` | `su
 same idea as the dense roof layer another slicer adds under a part
 
 verify
-Orca CLI loads a project but will not slice or export Solder presets | `process not compatible with printer`, `profiles/BBL/machine_full` missing | happens with sol's own files too
+Orca CLI loads any project | slices only one whose `print_compatible_printers` names the system printer, `pack3mf.py --slice` adds it | without it `process not compatible with printer`, `profiles/BBL/machine_full` missing, sol's own files too
 load check only:
 ```
 /Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer --debug 3 --logfile /tmp/o.log \
-  --arrange 0 --orient 0 --export-3mf x.3mf --outputdir /tmp slicer/<name>.3mf
-rg 'got plate count|Title' /tmp/o.log
+  --arrange 0 --orient 0 --export-3mf x.3mf --outputdir /tmp slices/<name>.3mf
+grep -E 'got plate count|Title' /tmp/o.log
 ```
 `got plate count N` with the right N is a good load | the export error after it is expected
 read settings back with `unzip -p <3mf> Metadata/project_settings.config` through the venv python
