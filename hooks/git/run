@@ -5,7 +5,7 @@
 # Each name then chains to the repo's own .git/hooks/<name>, which core.hooksPath would otherwise
 # shadow. A repo hook under a name with no symlink here does not run: add the symlink.
 # TRACE matches no-ai-trace.sh and skills/verify/verify.sh; keep the three in step.
-TRACE='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|codex|gemini|cursor|devin|aider)|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
+TRACE='co-authored-by:[[:space:]]*((github|google|openai|anthropic|sourcegraph|jetbrains|amazon|aws)[[:space:]]+)?[^[:space:]<]*(claude|anthropic|openai|chatgpt|gpt|copilot|codex|gemini|cursor|devin|aider|amp|windsurf|codeium|cascade|jules|grok|kiro|cline|roo|tabnine|qodo|cody|lovable|replit|opencode|kimi|qwen|deepseek|mistral|junie|augment)[^[:space:]<]*([[:space:]]+(agent|ai|bot|assistant|code|cli))?[[:space:]]*(<|$)|co-authored-by:[^>]*@([^>@[:space:]]*\.)?(anthropic\.com|openai\.com|cursor\.(com|sh)|ampcode\.com|devin\.ai|cognition\.ai|codeium\.com|windsurf\.com|aider\.chat|x\.ai|mistral\.ai|deepseek\.com|tabnine\.com|replit\.com|lovable\.dev)[[:space:]]*>|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
 hit() { grep -qiE "$TRACE"; }
 no() { echo "$name: $1" >&2; exit 1; }
 VERIFY=${VERIFY:-$HOME/.claude/skills/verify/verify.sh}
@@ -25,6 +25,8 @@ selftest() {
   t 0 "commit plain message"        g commit --allow-empty -m "hook fix"
   t 1 "commit trailer"              g commit --allow-empty -m "x" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
   t 1 "commit other AI trailer"     g commit --allow-empty -m "x" -m "Co-authored-by: Copilot <copilot@github.com>"
+  t 1 "commit AI trailer by email"  g commit --allow-empty -m "x" -m "Co-authored-by: Ann Lee <ann@mail.openai.com>"
+  t 0 "commit human named Devin"    g commit --allow-empty -m "x" -m "Co-authored-by: Devin Smith <devin@example.org>"
   t 0 "commit human trailer"        g commit --allow-empty -m "x" -m "Co-authored-by: Jo Doe <jo@example.org>"
   t 0 "commit path mention"         g commit --allow-empty -m "claude.sh pill tick"
   t 0 "push clean"                  g push a HEAD:refs/heads/main

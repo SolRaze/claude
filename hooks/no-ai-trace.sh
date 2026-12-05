@@ -12,7 +12,7 @@ JQ=/usr/bin/jq; [ -x $JQ ] || JQ=/opt/homebrew/bin/jq
 
 # `claude` preceded by `.`, `/` or a word char, or followed by `-`, a word char or `.ext`, is a path or
 # identifier (~/.claude, claude.sh), not a mention. Product and model names are mentions in any position.
-TRACE='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|codex|gemini|cursor|devin|aider)|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
+TRACE='co-authored-by:[[:space:]]*((github|google|openai|anthropic|sourcegraph|jetbrains|amazon|aws)[[:space:]]+)?[^[:space:]<]*(claude|anthropic|openai|chatgpt|gpt|copilot|codex|gemini|cursor|devin|aider|amp|windsurf|codeium|cascade|jules|grok|kiro|cline|roo|tabnine|qodo|cody|lovable|replit|opencode|kimi|qwen|deepseek|mistral|junie|augment)[^[:space:]<]*([[:space:]]+(agent|ai|bot|assistant|code|cli))?[[:space:]]*(<|$)|co-authored-by:[^>]*@([^>@[:space:]]*\.)?(anthropic\.com|openai\.com|cursor\.(com|sh)|ampcode\.com|devin\.ai|cognition\.ai|codeium\.com|windsurf\.com|aider\.chat|x\.ai|mistral\.ai|deepseek\.com|tabnine\.com|replit\.com|lovable\.dev)[[:space:]]*>|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
 
 # Command boundary: line start or any char that cannot continue a word, so `sh -c 'git ...'`,
 # `$(git ...)` and `/usr/bin/git` match while `.git` and `legit` do not.

@@ -52,7 +52,7 @@ selftest() {
 
 # Same pattern as ~/.claude/hooks/no-ai-trace.sh and hooks/git/run, so a message the trace
 # guards accept (`claude.sh pill tick`, a file name) is not refused here. Keep the three in step.
-TRACE='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|codex|gemini|cursor|devin|aider)|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
+TRACE='co-authored-by:[[:space:]]*((github|google|openai|anthropic|sourcegraph|jetbrains|amazon|aws)[[:space:]]+)?[^[:space:]<]*(claude|anthropic|openai|chatgpt|gpt|copilot|codex|gemini|cursor|devin|aider|amp|windsurf|codeium|cascade|jules|grok|kiro|cline|roo|tabnine|qodo|cody|lovable|replit|opencode|kimi|qwen|deepseek|mistral|junie|augment)[^[:space:]<]*([[:space:]]+(agent|ai|bot|assistant|code|cli))?[[:space:]]*(<|$)|co-authored-by:[^>]*@([^>@[:space:]]*\.)?(anthropic\.com|openai\.com|cursor\.(com|sh)|ampcode\.com|devin\.ai|cognition\.ai|codeium\.com|windsurf\.com|aider\.chat|x\.ai|mistral\.ai|deepseek\.com|tabnine\.com|replit\.com|lovable\.dev)[[:space:]]*>|generated with|noreply@anthropic|anthropic|claude-(code|opus|sonnet|haiku|fable|mythos|[0-9])|claude\.(ai|com)\b|(^|[^./[:alnum:]_-])claude(\.?$|\.[^[:alnum:]]|[^[:alnum:]_.-])'
 
 repo=.; [ "$1" = -C ] && { repo=$2; shift 2; }
 msg=$1; fail=0

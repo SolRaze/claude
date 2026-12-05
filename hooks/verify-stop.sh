@@ -34,6 +34,9 @@ selftest() {
   printf '{"scripts":{"lint":"exit 1"}}' >"$d/package.json"; touch -t 200001010000 "$d/package.json"
   "${hook[@]}" <<<"$in" 2>/dev/null; [ $? = 2 ] || { echo "FAIL file edited mid-run not rechecked"; return 1; }
   ls "$d"/.git/claude-verify-stamp.* >/dev/null 2>&1 && { echo "FAIL temp stamp left behind"; return 1; }
+  chmod 555 "$d/.git"; touch "$d/a.js"
+  "${hook[@]}" <<<"$in" 2>/dev/null; local rc=$?; chmod 755 "$d/.git"
+  [ $rc = 2 ] || { echo "FAIL unwritable .git skipped checks"; return 1; }
   printf '{"scripts":{"lint":"true"}}' >"$d/package.json"
   touch -t 200001010001 "$d/.git/claude-verify-stamp"
   mkdir -p "$d/pkg/a/src" "$d/pkg/a/node_modules"
@@ -56,8 +59,9 @@ cd "$root" || exit 0
 remotes=$(git remote -v 2>/dev/null)
 [ -n "$remotes" ] && ! grep -qi 'SolRaze' <<<"$remotes" && exit 0
 stamp="$(git rev-parse --absolute-git-dir)/claude-verify-stamp"
-# Created before the file list is read, moved into place only on a pass.
-new=$(mktemp "$stamp.XXXXXX") || exit 0
+# Created before the file list is read, moved into place only on a pass. Unwritable .git: checks
+# still run, nothing is stamped.
+new=$(mktemp "$stamp.XXXXXX" 2>/dev/null) || new=
 trap 'rm -f "$new"' EXIT
 
 changed=()
@@ -123,5 +127,5 @@ if [ -n "$report" ]; then
   printf 'Checks failed on uncommitted work. Fix before finishing:\n%s' "$report" >&2
   exit 2
 fi
-mv -f "$new" "$stamp"
+[ -z "$new" ] || mv -f "$new" "$stamp"
 exit 0
