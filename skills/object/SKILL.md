@@ -1,9 +1,9 @@
 ---
-name: forge
+name: object
 description: Design, model, check, preview and slice printable parts, one skill from brief to sliced project. build123d source in ~/Projects/Assets/cad - new part, edit, variant, fit or clearance change, enclosure, bracket, mount, case, hinge, clip, thread, snap fit, STEP + STL export, coupon. Form and product design of physical objects in sol's taste, based on game objects and props from the 2000s to the 2020s. Preview images of any 3D model, part, STL or blend in the house style - all black on black, lit edges, pale outline - in any project. OrcaSlicer .3mf projects for Solder from own or downloaded models - plates, scale, orientation, supports, clear and hollow settings, print-in-place. Use before writing parts/*.py, rendering any 3D model, or building any Orca project.
 ---
 
-forge
+object
 
 brief | form | source | check | look | coupon | slice | record
 source is the model | build123d Python | one file per part | STEP + STL out | no mesh edited by hand

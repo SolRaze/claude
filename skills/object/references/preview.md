@@ -7,7 +7,7 @@ tool
 `scripts/preview.py` in this skill | headless Blender, Workbench, orthographic | saves nothing back to the blend
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-P=~/.claude/skills/forge/scripts/preview.py
+P=~/.claude/skills/object/scripts/preview.py
 T=/tmp/tiles; mkdir -p $T
 $B -b --factory-startup scene.blend -P $P -- scene $T name    # six sides of the open blend
 $B -b --factory-startup -P $P -- parts $T folder-of-stl       # six sides per STL
@@ -42,7 +42,7 @@ PNG8 at 96 colours keeps a sheet near 100 KB
 
 custom framing
 close-ups and odd angles | project script imports `camera()` and `shoot(scene, cam, mid, span, views, tag, out)` | style stays in `camera()`, never restyled per project
-import path `~/.claude/skills/forge/scripts`
+import path `~/.claude/skills/object/scripts`
 worked example `~/Projects/Devices/solder/devices/printer/model-preview.py` | sheets in `hardware/model/`
 
 real colours
