@@ -8,7 +8,7 @@ existing files left alone and printed | settings merged | first backup kept at s
 
 what it is
 - skills/  self-made skills
-- hooks/  statusline badges | mode rules | commit trace guard | lint on stop | handover at 150k | read cap | prompt log
+- hooks/  statusline badges | mode rules | commit trace guard | lint on stop | handover at 150k | read cap
 - output-styles/  caveman voice, set by outputStyle in settings.json | system prompt every request
 - modes/  ponytail rules, injected every session by hooks/modes.sh | subagents get caveman too
 - repos.md  third-party skills, cloned and linked at install | credits
@@ -17,7 +17,7 @@ what it is
 - trim-skills.sh  sets which skills auto-invoke | list measured on one machine, re-measure before use
 
 gotchas
-hooks need jq | prompt-log.js needs node, logs only in projects with an Inbox/ folder
+hooks need jq
 caveman on via outputStyle | drop the key to opt out
 modes.sh turns ponytail on at ultra every session | remove its hooks from settings to opt out
 read-cap.sh denies whole-file reads past 500 lines | READ_CAP overrides

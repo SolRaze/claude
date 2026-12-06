@@ -16,12 +16,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$HOME/.claude/hooks/prompt-log.js\"",
-            "timeout": 5,
-            "statusMessage": "Logging prompt..."
-          },
-          {
-            "type": "command",
             "command": "$HOME/.claude/hooks/modes.sh prompt",
             "timeout": 5
           }
