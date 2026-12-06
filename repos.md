@@ -6,5 +6,5 @@ skills
 - web-design-guidelines | vercel-labs/agent-skills | skills/web-design-guidelines
 
 credit
-output-styles/caveman.md, caveman-statusline.sh  adapted from https://github.com/JuliusBrussee/caveman  Apache-2.0
-modes/ponytail.md, ponytail-statusline.sh, skills/ponytail-review  adapted from https://github.com/DietrichGebert/ponytail  MIT
+output-styles/caveman.md  adapted from https://github.com/JuliusBrussee/caveman  Apache-2.0
+modes/ponytail.md, skills/ponytail-review  adapted from https://github.com/DietrichGebert/ponytail  MIT

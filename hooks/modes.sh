@@ -6,11 +6,9 @@
 #   modes.sh start     SessionStart: ponytail rules as context
 #   modes.sh subagent  SubagentStart: caveman body + ponytail, as hookSpecificOutput JSON
 #   modes.sh prompt    UserPromptSubmit: one-line drift guard
-# The flag files feed the caveman and ponytail statusline badges.
 D="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 case "$1" in
   start)
-    printf ultra > "$D/.caveman-active"; printf ultra > "$D/.ponytail-active"
     cat "$D/modes/ponytail.md" ;;
   subagent)
     { awk 'f>=2; /^---$/{f++}' "$D/output-styles/caveman.md"; cat "$D/modes/ponytail.md"; } \

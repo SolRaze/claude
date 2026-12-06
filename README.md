@@ -8,7 +8,7 @@ existing files left alone and printed | settings merged | first backup kept at s
 
 what it is
 - skills/  self-made skills
-- hooks/  statusline badges | mode rules | commit trace guard | lint on stop | handover at 150k | read cap
+- hooks/  mode rules | commit trace guard | lint on stop | handover at 150k | read cap
 - output-styles/  caveman voice, set by outputStyle in settings.json | system prompt every request
 - modes/  ponytail rules, injected every session by hooks/modes.sh | subagents get caveman too
 - repos.md  third-party skills, cloned and linked at install | credits

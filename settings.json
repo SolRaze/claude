@@ -4,12 +4,6 @@
     "pr": ""
   },
   "includeCoAuthoredBy": false,
-  "theme": "dark-ansi",
-  "tui": "fullscreen",
-  "statusLine": {
-    "type": "command",
-    "command": "i=$(cat); m=$(printf '%s' \"$i\" | jq -r '.model.display_name // empty'); c=$(printf '%s' \"$i\" | bash $HOME/.claude/hooks/caveman-statusline.sh); p=$(printf '%s' \"$i\" | bash $HOME/.claude/hooks/ponytail-statusline.sh); printf '%s %s %s' \"$m\" \"$c\" \"$p\""
-  },
   "hooks": {
     "UserPromptSubmit": [
       {
