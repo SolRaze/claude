@@ -22,11 +22,12 @@ Review like the senior developer who gets paged when it breaks. Order: correct, 
 3. **Scale** - check-then-write race, same work in every process, unbounded list or memory, query per item, O(n^2) on big input.
 4. **Missing test** - risky new logic (branch, parser, money, security, data write, bug fix) with no test that fails when it breaks. One good test, not coverage.
 5. **Speed** - big slowdowns are problems, small wins are suggestions.
-6. **Lean** - dead code, unused option, helper the repo already has (name the path), stdlib or platform equivalent, abstraction with one implementation, near-copies that must change together, one function doing unrelated jobs.
+6. **Lean** - dead code, unused option, helper the repo already has (name the path), stdlib or platform equivalent, abstraction with one implementation, near-copies that must change together, one function doing unrelated jobs. Slop too: comments that repeat the code, guards or try/catch on trusted paths, casts that only silence the type checker, silent fallback hiding an unclear rule, nesting an early return removes.
+7. **Structure** - special case bolted into an unrelated flow, feature logic in a shared path, logic outside the layer that owns it. Look for the reshaping that makes whole branches, modes or helpers disappear, not one that moves them around. A change pushing a file past 1,000 lines needs a reason.
 
 ## Check before reporting
 
-- Every finding needs a concrete case: this input or situation gives this wrong result. No case, no finding.
+- Every finding needs a concrete case: this input or situation gives this wrong result. No case, no finding. For lean and structure the case is the exact lines or branches that go away, behavior unchanged.
 - Re-read the lines: the caller exists, the value can be empty, the code is unused.
 - A `TODO(later):` comment naming its limit is a decision, not a finding, unless expected load already crosses it.
 - Smallest fix that works, preferably one that deletes code. No style taste, no "consider".
