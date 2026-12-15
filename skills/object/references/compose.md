@@ -11,7 +11,7 @@ order | a weak frame is never fixed by detail
 5. detail | cloth folds, hair, small props last
 
 the face
-- the figure runs the long axis, head toward the camera island | the body uses the whole length, never a small figure in the middle
+- default: figure on the long axis, head toward the camera island | step 3 holds at least one idea that breaks it: across, curled, cropped, split
 - the camera island is part of the scene: a halo, a doorway, a frame the figure reaches into | never a hole the scene avoids, never covered
 - one focal | props lead to it or get cut | a second figure or bright prop pulling the eye is removed
 - props become the jobs: card window, pill or coin tray, lanyard loop, stand, grip ridge | a prop with no job and no story line is cut
@@ -31,11 +31,12 @@ made
 - grip and pocket: the highest points sit where the palm does not, edges a hand meets are rounded
 
 show
-3 to 4 numbered frames side by side, same scale, face outline and camera island drawn | current one first as baseline | sol names the winner, build only that
+3 to 4 numbered frames side by side, same scale, face outline and camera island drawn | current one first as baseline | sol names the winner | a winner fixes that idea, the next round opens with one frame that is not the winner
 
 fails on sight
 - figure dead centre with equal empty bands round it, small on a big face
 - camera island ignored or a plain hole in the scene
 - every idea the same crop, angle and distance | step 3 skipped
+- frames that match as filled silhouettes at thumbnail size | fewer than three distinct silhouettes is step 3 skipped
 - decoration with no job beside a job with no decoration
 - detail under the camera island or bumper

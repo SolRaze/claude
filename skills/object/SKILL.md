@@ -45,6 +45,7 @@ workflow
 how sol works
 - do exactly what was named | no bonus feature, no adjacent redesign
 - current version shown first as the baseline | variants after, judged against it | real alternates, not near-identical ones | sol names the winner
+- a winner fixes that idea, not the next round | every new round opens with one frame that is not the winner
 - keep the current part | a variant is a knob, a new print setting is a new `.3mf`, neither overwrites
 - rejected element never returns | read `ISSUES.md` and the part's docstring before reintroducing one
 - measure or use the reference | guessed geometry and near 1:1 get rejected

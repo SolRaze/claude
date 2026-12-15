@@ -7,6 +7,7 @@ order | detail never repairs a weak form
 1. verb | what the object does: hold, align, guide, protect, hide | a concept that fails the verb is not shown
 2. reference | the one sol named, else the real object that does the same job plus one base from `game-forms.md` | capture it, measure two or three ratios, `scripts/ratios.py` when it is a mesh | match 1:1 where sol says so, close is wrong
 3. ideas | two or three that differ in what they are: architecture, posture, support, mechanism | another fillet or size is a variant, shown later inside one idea
+   - infill, texture, pattern, mesh swap, radius, size: variants | silhouette, posture, support, where the motif sits: ideas | a sheet of one idea's variants shows as one frame
    - diverge before judging | list ideas under four or five frames, no critic: a game base, nature, a factory part, no screws or glue, a child's hands | first obvious answer banned
    - then judge | score fit to the verb, printable, distance from the obvious | name each trap: hidden support, part only a caliper fits, mechanism under the printer's error | keep two or three
 4. mass | silhouette in front, side, top with plain boxes and true bought-part envelopes | reads as one object before any radius or hole | `preview.py mass` on the boxes, the filled shape alone says what it is
