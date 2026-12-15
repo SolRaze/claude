@@ -1,6 +1,6 @@
 #!/bin/bash
 # PreToolUse(Bash): stop commands that cannot be taken back until a person says yes.
-#   softwareupdate install, macOS installers             -> deny, the OS is never updated
+#   softwareupdate install, macOS installers             -> deny
 #   sudo writing system paths, nvram writes, csrutil,
 #   bless, kmutil, diskutil erase or partition            -> ask
 #   rm -r of /, ~ or a top-level home folder              -> ask
@@ -21,11 +21,11 @@ decide() {
 check() {
   local c=$1
   grep -qE "${B}softwareupdate\b[^;&|]*(\s-[[:alpha:]]*[iar][[:alpha:]]*|--install|--all|--recommended|--fetch-full-installer)\b|${B}startosinstall\b|Install macOS[^;&|]*\.app" <<<"$c" &&
-    decide deny "macOS is never updated here: the setup depends on the current build. Updating means brew update && brew upgrade only."
+    decide deny "OS updates are blocked by this hook. Update packages with brew update && brew upgrade."
   grep -qE "${B}sudo\b[^;&|]*\s/(System|bin|sbin|usr/(bin|sbin|lib|libexec|share|standalone))(/|\s|$)" <<<"$c" &&
-    decide ask "Root write to a system path. These are one-way on this Mac; confirm."
+    decide ask "Root write to a system path. Confirm."
   grep -qE "${B}nvram\s+(-d|-c|-f|[^-;&|][^;&|]*=)" <<<"$c" &&
-    decide ask "NVRAM write. One-way and can stop the Mac booting; confirm."
+    decide ask "NVRAM write, can stop the machine booting. Confirm."
   grep -qE "${B}(csrutil\s+(enable|disable|clear|authenticated-root)|bless\s|kmutil\s+(install|load|create|configure-boot|trigger-panic-medic))" <<<"$c" &&
     decide ask "Boot or kernel security change. One-way; confirm."
   grep -qE "${B}diskutil\s+(erase[[:alnum:]]*|zeroDisk|secureErase|partitionDisk|resizeVolume|apfs\s+(delete|erase)[[:alnum:]]*|reformat)\b" <<<"$c" &&
