@@ -13,6 +13,7 @@ references
 | Task | Load |
 |---|---|
 | new object, redesign, anything seen or held | `references/form.md` + `references/game-forms.md` |
+| a scene or view composed onto a flat face: phone back, lid, plate | `references/compose.md` + `references/preview.md` |
 | walls, joints, inserts, snaps, threads, text, print-in-place | `references/print.md` |
 | any image of a 3D model | `references/preview.md` |
 | Orca project, plates, presets, downloaded model | `references/slice.md` |
