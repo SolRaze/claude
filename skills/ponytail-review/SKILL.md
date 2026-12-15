@@ -29,6 +29,7 @@ Review like the senior developer who gets paged when it breaks. Order: correct, 
 
 - Every finding needs a concrete case: this input or situation gives this wrong result. No case, no finding. For lean and structure the case is the exact lines or branches that go away, behavior unchanged.
 - Re-read the lines: the caller exists, the value can be empty, the code is unused.
+- Proof level, each finding and each "safe" claim the verdict rests on: 1 said, 2 pointed at `file:line` or library source, 3 walked the failure step by step, 4 ran a script calling the real code, 5 reproduced in the running app. Take the facts the verdict hangs on as far down as is cheap, at least 2, and state the level reached.
 - A `TODO(later):` comment naming its limit is a decision, not a finding, unless expected load already crosses it.
 - Smallest fix that works, preferably one that deletes code. No style taste, no "consider".
 
@@ -40,6 +41,6 @@ Plain, short sentences. One or two lines on what the change does and the load as
 - **Should fix** - risky code without a test, real slowness, duplication, code that should not exist
 - **Nice to have** - small speed-ups, shorter forms
 
-Each finding: title with `file:line`, the problem with its concrete case, the fix, what happens if skipped.
+Each finding: title with `file:line`, the problem with its concrete case, proof level, the fix, what happens if skipped.
 
 End with `Verdict: ship` or `Verdict: fix 1 and 3 first`, `Lean: -N lines possible` when it applies, and `Not checked:` when something that mattered was not checked.

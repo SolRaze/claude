@@ -78,6 +78,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/one-way.sh",
+            "timeout": 5
+          }
+        ]
       }
     ]
   },

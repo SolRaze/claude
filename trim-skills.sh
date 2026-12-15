@@ -35,8 +35,9 @@ SKILLS="${SKILLS_DIR:-$HOME/.claude/skills}"
 # are loaded on CLAUDE.md or harness instruction, which needs Skill-tool
 # access. interface is the one design skill left auto-invocable;
 # design-critique, interaction-design and web-design-guidelines are its /slash
-# companions.
-KEEP_AUTO="handover repo-shape burn verify object interface"
+# companions. debug fires on phrases ("why is X broken", a failing build), not
+# on /debug.
+KEEP_AUTO="handover repo-shape burn verify object interface debug"
 
 cost() { awk '/^name:/,/^---$/' "$1" | wc -c | tr -d ' '; }
 
