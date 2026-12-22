@@ -93,6 +93,7 @@ how to fill each line + presets: references/direction.md
 - Play surface: static mocks before live code | preview after every step | references/console.md build order | screenshots: scripts/shot.mjs
 
 4 verify | bounded loop
+- before the floor check: one pass to make visuals look better, within taste.md | keep elements that already work | white selection light and controller feel stay as they are, never removed or dimmed
 - check mobile (375px) + desktop (1440px) | light + dark if both exist | screenshot when tools allow | otherwise read computed values
 - floor measured, never eyeballed: `node scripts/shot.mjs <url> <out.png> 375 812 floor`, again at `1440 900` | `floor:<minText>,<minTarget>` for another surface, `floor:21,44` on a TV frame | every FAIL line fixed or stated | also reads placeholder + field edge contrast, phone input size, heading order, focusable inside `aria-hidden`, CLS on an unthrottled load | it reads the DOM: canvas-painted text, pseudo-element hit areas and focus rings stay a hand check
 - visible tab | settled state, never mid-animation | separate browser profile when user's data lives in default one | user's data never deleted by a test
