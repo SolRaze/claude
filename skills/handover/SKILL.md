@@ -27,12 +27,18 @@ Variants — read the reference only when invoked that way:
    then `existing_worktree` with its path. Load the T3 tools with ToolSearch.
 4. Reply: the new thread's `link`, the memory lines written, nothing else. The paste-box is
    not printed, the new thread holds it.
-5. `t3_thread_organize` `action: "settle"`, no `threadId`, last tool call.
+5. Stop this thread's own waits: `TaskStop` each waiter, `unwatch_pull_request` each watched PR.
+   Never stop a detached job or a delegate, the new thread waits on those.
+6. `t3_thread_organize` `action: "settle"`, no `threadId`, last tool call.
 
 Questions waiting on sol go into Pending as "sol's yes: ..." and the new thread asks them.
 Rollover approves none of them: no commit, delete or restart that was not already approved.
-Launch failed: print the paste-box, say why, stay open. Background work still running here:
-finish or name it in Live state before step 3.
+Launch failed: print the paste-box, say why, stay open.
+
+Waits do not move between threads, and background commands die with this session. Before step 3
+list every pending one under Waits: background commands, monitors, watched PRs, delegates,
+wakeups. A running build or job: let it finish, or restart it detached (`nohup`, log file, pid)
+so it outlives this thread.
 
 ## Read everything, emit little
 
@@ -83,6 +89,8 @@ Out-of-scope fact only when the scoped work breaks without it.
 - **Files** — absolute paths, created/edited/deleted, ≤3 words each.
 - **Decisions** — only ones the next session could relitigate. Choice + one-clause reason.
 - **Verified** — what ran and the result; otherwise "unverified". Re-verify one-liner if cheap.
+- **Waits** — one line each: what it waits for, the exact command, PR URL, pid and log, or child
+  thread id, the deadline, and what to do when it ends.
 - **Live state** — running processes, watchers, non-persistent settings, expiry dates. Name
   pid/host/path/date.
 - **Pending** — priority order; a blocked item names its blocker. Include stale docs contradicting final state.
@@ -99,6 +107,9 @@ Out-of-scope fact only when the scoped work breaks without it.
 ## Receiving a handover
 
 - Spot-check 2–3 load-bearing claims against reality first.
+- Restart every line under Waits before the first reply: waiter in the background plus
+  `t3_background_wait`, `watch_pull_request` for a PR, `t3_thread_wait` for a delegate. Already
+  ended: do its next step now.
 - Live state first, then Pending top-down.
 - Don't relitigate Decisions.
 
