@@ -104,5 +104,6 @@ Out-of-scope fact only when the scoped work breaks without it.
 
 ## Boundaries
 
-Read-only: prints to chat, changes no files (`git status`/`log` fine). Memory is written
+Read-only: prints to chat, changes no files (`git status`/`log` fine), except rollover's
+memory writes. Memory is written
 only on sol's yes to a proposal or by rollover; an explicit archive is the only full write.
