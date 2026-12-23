@@ -26,4 +26,4 @@ Adds to the ponytail rules (root cause, grep every caller, one runnable check), 
 
 - Regression test only at a seam that runs the real bug. None: state it as a finding.
 - Third failed fix: stop. Write the shared premise down, test it directly, tell sol before a fourth.
-- Done: original check passes | `rg '\[dbg-'` empty | the cause in one line in the reply and the commit.
+- Done: original check passes | `rg '\[dbg-'` empty | the cause in one line in the reply.
