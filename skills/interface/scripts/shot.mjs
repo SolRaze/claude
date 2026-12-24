@@ -2,6 +2,8 @@
 // steps: a KeyboardEvent key (ArrowDown, Escape, ']') | wait<ms> | js:<expr> prints its value | snap:<file.png> mid-run
 //   pad:<index> press + release on a stub standard gamepad | hold:<index>:<ms> | axis:<n>:<value> | index is by position, table in references/console.md
 //   floor or floor:<minText>,<minTarget> prints the floor.js audit of the page as it stands, defaults 14 and 44
+//   sweep or sweep:<from>,<to> prints what scrolls sideways, every 40px from 320 to 1920 plus 1px either side of each width breakpoint
+//     desktop layout at height h, so a viewport meta scale is ignored | check: run it on sweep-check.html
 // SHOT_PAD_ID sets the stub's Gamepad.id, for code that picks glyphs by pad family
 // out.png is taken after the last step. Background throttling is off, so rAF runs; hidden preview tabs pause it.
 import { spawn, execSync } from 'node:child_process';
@@ -19,7 +21,8 @@ await new Promise((r) => ws.addEventListener('open', r));
 let id = 0; const wait = {};
 ws.addEventListener('message', (m) => { const d = JSON.parse(m.data); if (wait[d.id]) { wait[d.id](d.result); delete wait[d.id]; } });
 const cmd = (method, params = {}) => new Promise((r) => { wait[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
-await cmd('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: 1, mobile: +W < 761 });
+const size = (width, mobile) => cmd('Emulation.setDeviceMetricsOverride', { width, height: +H, deviceScaleFactor: 1, mobile });
+await size(+W, +W < 761);
 // The stub answers getGamepads only once a pad step has run, so a page with no pad step sees no pad.
 const padId = process.env.SHOT_PAD_ID || 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)';
 await cmd('Page.enable');
@@ -47,7 +50,58 @@ const page = (expression) => cmd('Runtime.evaluate', { expression, awaitPromise:
 await cmd('Page.bringToFront'); await cmd('Page.navigate', { url });
 await sleep(3000);
 const snap = async (f) => { const { data } = await cmd('Page.captureScreenshot', { format: 'png' }); writeFileSync(f, Buffer.from(data, 'base64')); console.log(f); };
+// Runs in the page: every width, in px, a media condition compares against, and how many sheets could not be read.
+const breakpoints = () => {
+  const found = new Set(); let unread = 0;
+  const media = (text) => { for (const [f] of text.matchAll(/\([^()]*width[^()]*\)/g)) for (const [, n, u] of f.matchAll(/([\d.]+)(px|r?em)/g)) found.add(Math.round(n * (u === 'px' ? 1 : 16))); };
+  const walk = (rules) => { for (const r of rules) { if (r.media) media(r.media.mediaText); if (r.styleSheet) sheet(r.styleSheet); else if (r.cssRules) walk(r.cssRules); } };
+  const sheet = (s) => { media(s.media.mediaText); let rules; try { rules = s.cssRules; } catch { unread++; return; } walk(rules); };
+  [...document.styleSheets, ...document.adoptedStyleSheets].forEach(sheet);
+  return { found: [...found], unread };
+};
+// Runs in the page: sideways scroll of the document and of any pane that scrolls the page for it (an app shell hides it from the document).
+const sideways = () => {
+  const root = document.documentElement, all = [...document.body.querySelectorAll('*')], css = (el) => getComputedStyle(el);
+  const name = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + [...el.classList].slice(0, 2).map((c) => '.' + c).join('');
+  // own text counts: a nowrap line runs past a box that itself fits
+  const right = (el) => Math.max(el.getBoundingClientRect().right, ...(css(el).overflowX === 'visible' ? [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().right; }) : []));
+  // an absolute box is clipped only from its containing block up, a fixed one scrolls nothing
+  const clipped = (el, box) => {
+    for (let n = el, skip = false; n && n !== box; n = n.parentElement) {
+      const s = css(n);
+      if (n !== el && n !== document.body && !(skip && s.position === 'static')) { if (s.overflowX !== 'visible') return true; skip = false; }
+      if (s.position === 'fixed') return true;
+      if (s.position === 'absolute') skip = true;
+    }
+    return false;
+  };
+  const edge = (box) => (box === root ? 0 : box.getBoundingClientRect().left + box.clientLeft) + box.clientWidth;
+  const panes = all.filter((el) => /auto|scroll/.test(css(el).overflowY) && css(el).overflowX !== 'hidden' && el.clientWidth >= innerWidth / 2 && el.clientHeight >= innerHeight / 2);
+  return [root, ...panes].filter((box) => box.scrollWidth > box.clientWidth).flatMap((box) => {
+    const past = all.filter((el) => box.contains(el) && el !== box && el.getClientRects().length && right(el) > edge(box) + 1 && !clipped(el, box));
+    const deepest = past.filter((el) => !past.some((o) => o !== el && el.contains(o))).sort((a, b) => right(b) - right(a)).slice(0, 3);
+    const pane = box === root ? '' : name(box) + ' > ';
+    return deepest.length ? deepest.map((el) => ({ px: Math.round(right(el) - edge(box)), el: pane + name(el) })) : [{ px: box.scrollWidth - box.clientWidth, el: pane + 'no element, look for a pseudo-element' }];
+  });
+};
 for (const k of keys) {
+  if (k === 'sweep' || k.startsWith('sweep:')) {
+    const [from, to] = k.slice(6).split(','), lo = +from || 320, hi = +to || 1920;
+    const { found, unread } = (await page(`(${breakpoints})()`)).result.value;
+    const widths = [...new Set([hi, ...Array.from({ length: Math.ceil((hi - lo) / 40) }, (_, i) => lo + i * 40), ...found.flatMap((b) => [b - 1, b, b + 1])])].filter((w) => w >= lo && w <= hi).sort((a, b) => a - b);
+    const runs = []; let open = new Map(), bad = 0;
+    for (const w of widths) {
+      await size(w, false); await sleep(200);
+      const hits = (await page(`(${sideways})()`)).result.value, next = new Map();
+      if (hits.length) bad++;
+      for (const { el, px } of hits) { const run = open.get(el) || { el, a: w, px: 0 }; run.b = w; run.px = Math.max(run.px, px); if (!open.has(el)) runs.push(run); next.set(el, run); }
+      open = next;
+    }
+    await size(+W, +W < 761); await sleep(200);
+    console.log(`sweep ${lo} to ${hi}, ${widths.length} widths, breakpoints ${found.sort((a, b) => a - b).join(' ') || 'none'}${unread ? `, ${unread} sheets unreadable` : ''}: ${bad ? `FAIL at ${bad}` : 'pass'}`);
+    for (const r of runs) console.log(`  ${r.a === r.b ? r.a : r.a + ' to ' + r.b} | up to ${r.px}px | ${r.el}`);
+    continue;
+  }
   if (k.startsWith('wait')) { await sleep(+k.slice(4)); continue; }
   if (k.startsWith('snap:')) { await sleep(600); await snap(k.slice(5)); continue; }
   if (k.startsWith('pad:')) { await page(`__pad.button(${+k.slice(4)}, true)`); await sleep(120); await page(`__pad.button(${+k.slice(4)}, false)`); await sleep(250); continue; }

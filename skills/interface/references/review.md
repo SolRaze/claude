@@ -17,7 +17,10 @@ how to run
    - stress tester: long names, 1,000 rows, slow network, double clicks
    - sofa user (Play): pad only, 3m away, no pointer, never read the docs
 4. score (below) | only from lists in this file
-5. report | this table is the one review format | most severe first | list what was not checked | one-line verdict after
+5. reviewing a diff: read removed lines as closely as added ones
+   - lost on removal: `aria-label`, `alt`, `<label>`, `role`, `:focus-visible` or focus ring, `prefers-reduced-motion` block, `disabled` + error states, keyboard handler | gone with no replacement = finding
+   - odd line: `git blame -L <n>,<n> <file>`, then `git show <sha>` before calling it a bug | set on purpose = say so, ask, no finding
+6. report | this table is the one review format | most severe first | list what was not checked | one-line verdict after
 6. split findings into function and look | "fix it" or "fix given" on an existing UI covers function only: states, errors, keyboard, screen reader names, invisible hit areas, responsive breakage | look findings stay proposals until named one by one: icon swaps, restyled buttons, recolors, regrouped panels, moved bars | a contrast or size fix that changes the look is a look finding | after fixing, render beside the prior version, no visible change except the new states
 
 | Sev | Where | Problem | Rule | Fix (exact values) | Look |
@@ -51,6 +54,22 @@ evidence
 - fresh-visitor run in separate profile | user's data untouched
 - failed test tool is not a failed feature | say which until cause known
 
+native iOS proof
+each changed screen, real pixels, never from code alone: light | dark | largest text, light | Increase Contrast when colours changed
+- simulator: `xcrun simctl list devices booted` first | none: `xcrun simctl list runtimes`, empty = no runtime, use the phone
+  - `xcrun simctl io booted screenshot <path>.png`
+  - `xcrun simctl ui booted appearance dark`
+  - `xcrun simctl ui booted content_size accessibility-extra-extra-extra-large`
+  - `xcrun simctl ui booted increase_contrast enabled`
+- phone, Xcode 27: `xcrun devicectl device capture screenshot --device <name> --destination <path>.png`
+  - `xcrun devicectl device settings appearance --device <name> --mode dark`
+  - `--larger-accessibility-sizes on --text-size axxxl` | `--increase-contrast on` | `--reduce-motion on`
+  - personal phone: ask before changing settings | app under test in front before capture, nothing else in the shot
+- read values before the pass, restore after, failed pass too | `simctl ui booted <option>` with no value | `devicectl device info appearance --device <name>`
+- largest text: nothing clipped, overlapped or cut to one letter | rows wrap or stack | screen scrolls to its last control | primary action reachable
+- dark: no black text left, no white flash on push or sheet, separators + disabled states visible
+- also open the keyboard on every form | home indicator + Dynamic Island clear of controls
+
 pre-ship checklist
 
 direction
@@ -74,6 +93,7 @@ color and accessibility
 - [ ] dragging has single-pointer alternative
 - [ ] works at 200% zoom + largest system text size | `forced-colors` keeps borders + focus
 - [ ] dark mode checked separately (if supported)
+- [ ] iOS app: native iOS proof captured for each changed screen
 
 states and content
 - [ ] default, hover, focus, active, disabled, loading, empty, error, success all exist
@@ -88,7 +108,7 @@ motion
 - [ ] reduced-motion path written | loops pause off-screen + pause control if over 5s
 
 responsive and performance
-- [ ] no horizontal scroll at 320px | checked 375px, 1440px, landscape phone | `dvh` shell, `svh` hero, no `vh`
+- [ ] no horizontal scroll at 320px | `scripts/shot.mjs` `sweep` step clean from 320 to 1920 | checked 375px, 1440px, landscape phone | `dvh` shell, `svh` hero, no `vh`
 - [ ] touch targets 44px+ | primary action in thumb reach on mobile | safe areas respected
 - [ ] `scripts/shot.mjs` `floor` step passes at 375 and 1440, a Play surface at its TV frame | each FAIL line fixed or stated
 - [ ] persistent controls same place across views | nothing overlaps at any checked size
@@ -102,6 +122,13 @@ sound (when surface has it)
 
 hardening inputs
 100+ character names | one-letter name | unbreakable email + URL | emoji, avatar initials from emoji-first name | value 1 in plurals | avatar 404 | live values `99` to `100` | RTL text | CJK | Lithuanian diacritics | empty strings | 0 + negative numbers | 1,000+ list items | offline | 3G throttling | rapid double submit | forced API 500 | expired session | every empty state
+also: page size and page size + 1 | identical names | one item 10x the others | every status at once | optional fields half filled | `null`, `NaN` rendered raw | whitespace-only title | newline in one-line field | `<script>` as literal text | future date, `1970-01-01` | progress past 100% | 4000x200 and 200x4000 images | dark logo on dark mode | 280px container
+
+hardening method
+- list every rendered value first: source, limit, optional or not | limit from schema, migration, API type, `maxLength` | none found = finding
+- plausible or schema-backed values only | `aaaa...` proves nothing
+- change the data (fixture, mock, API stub), never markup or CSS | one dataset hits many failures at once | toggle stays dev-only
+- list breaks with a proposed fix each | truncate or wrap, hide or dash = design decision, sol picks
 
 bounded verification
 batch inspection (desktop + mobile together) | fix batch | one confirming round | stop

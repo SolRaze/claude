@@ -5,7 +5,8 @@
 
 bed       contact area, and height over the narrow side of the contact's box
 overhang  down-facing area past 45 degrees, flat part apart: flat is a bridge or needs support
-wall      thinnest of SAMPLES rays shot inward, and the share under two lines. Sampled: a
+wall      thinnest of SAMPLES rays shot inward, and the share under two lines, or two layers
+          for a ray that runs up or down through a skin lying in the layer plane. Sampled: a
           clean result misses places smaller than the ray spacing, a thin one is real
 Exit 1 when any line is marked LOOK. A LOOK is a place to judge, not a verdict.
 """
@@ -15,6 +16,7 @@ import numpy as np
 import trimesh
 
 LINE = {0.4: 0.45, 0.8: 0.85}  # extrusion width per nozzle, two lines is the least wall
+LAYER = {0.4: 0.20, 0.8: 0.30}  # layer per nozzle, two layers is the least skin lying in the layer plane
 SAMPLES = 600
 BED_MIN, SLENDER = 100.0, 4.0  # mm2, height over narrow side
 FLAT_MIN = 25.0                # mm2 of flat ceiling worth a look
@@ -46,7 +48,7 @@ def walls(m, rng):
             continue
         k = np.flatnonzero(hit)[np.argmin(t[hit])]
         if m.face_normals[k] @ n < -0.7:  # a glancing exit is a corner, not a wall
-            out.append((t[k], p))
+            out.append((t[k], p, abs(n[2]) > 0.9))
     return out
 
 
@@ -59,14 +61,16 @@ def check(m, nozzle):
     contact = area[bed].sum()
     foot = m.triangles[bed].reshape(-1, 3)[:, :2]
     slender = (hi[2] - lo[2]) / max(np.ptp(foot, axis=0).min(), EPS) if bed.any() else np.inf
-    w, least = walls(m, np.random.default_rng(0)), 2 * LINE[nozzle]
+    w = walls(m, np.random.default_rng(0))
+    least = lambda flat: 2 * (LAYER if flat else LINE)[nozzle]
     res = [(contact < BED_MIN or slender > SLENDER, f"bed {contact:.0f} mm2, height {slender:.1f}x the narrow side"),
            (area[flat].sum() > FLAT_MIN or area[down & ~flat].sum() > FLAT_MIN,
             f"overhang {area[down & ~flat].sum():.0f} mm2 sloped, {area[flat].sum():.0f} mm2 flat")]
     if w:
-        t, p = min(w, key=lambda x: x[0])
-        under = sum(x[0] < least - 0.01 for x in w) / len(w)
-        res.append((under > 0, f"wall {t:.2f} at {p.round(1).tolist()}, {under:.0%} of rays under {least:.2f}"))
+        t, p, sk = min(w, key=lambda x: x[0] / least(x[2]))
+        under = sum(x[0] < least(x[2]) - 0.01 for x in w) / len(w)
+        kind = "skin" if sk else "wall"
+        res.append((under > 0, f"{kind} {t:.2f} at {p.round(1).tolist()}, {under:.0%} of rays under their least, {kind} {least(sk):.2f}"))
     if not m.is_watertight:
         res.append((True, "mesh open"))
     return res
@@ -77,6 +81,8 @@ def test():
     assert not any(bad for bad, _ in check(box, 0.8)), check(box, 0.8)
     thin = check(trimesh.creation.box((40, 1.0, 10)), 0.8)
     assert thin[0][0] and thin[2][0] and "wall 1.00" in thin[2][1], thin
+    assert not check(trimesh.creation.box((40, 40, 0.8)), 0.8)[2][0], "0.8 skin is two 0.3 layers"
+    assert check(trimesh.creation.box((40, 40, 0.5)), 0.8)[2][0]
     assert not check(trimesh.creation.box((40, 1.0, 10)), 0.4)[2][0]
     table = trimesh.boolean.union([trimesh.creation.box(bounds=((-5, -5, 0), (5, 5, 10))),
                                    trimesh.creation.box(bounds=((-20, -20, 8), (20, 20, 12)))], engine="manifold")

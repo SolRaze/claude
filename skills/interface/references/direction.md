@@ -17,6 +17,10 @@ most signals already in request or repo
 5. brand assets: logo, colors, fonts, tokens, current site
 6. quiet constraints: accessibility requirements, public sector, regulated (finance, health), children, trust-first commerce | constraints beat taste
 
+MASS FIRST | new surface only
+- grey boxes at true sizes before colour, type or image | page reads by shape alone: what leads, what groups, where the eye lands
+- detail never repairs a weak layout | a rejection names the step that let it through, redo from that step, not a patch on the last change
+
 DIALS
 stop everything drifting to same middle
 | Dial | 1-3 | 4-7 | 8-10 |
@@ -54,6 +58,17 @@ starting from category ("fintech = navy + blue") is fastest route to generic
 no named look: `taste.md` shapes the choices, the subject still supplies the world | same dark look on every project is its own reflex
 vague subject: choose concrete subject, audience, single job | say so
 user names a style ("make it brutalist", "riso", "bento") or asks for options: closest entry in `styles-catalog.md`, adapt to brand + this file
+
+variants | sol asks for versions or alternates, or two directions are equally defensible
+- one piece per round, the one that decides most | 3 versions, 5 at most
+- one axis named first: layout, density, interaction model, motion, personality | each version takes a different position on it, everything else held equal | differs only in colour or copy = same version, replace
+- numbered + named by direction: `1 quiet`, `2 dense` | current look is `0`, shown first, as the baseline
+- rendered in the real page, real data, real neighbours, full size, one at a time | never thumbnails in a row
+- switch: `?__variant=<n>`, read once at load, dev build only, unknown value = `0` | small plain switcher in a corner plus left and right arrows, ignored while typing | swap is instant, no animation
+- each version fully works: states, keyboard, reduced motion, 375px + 1440px | two converged while building: cut one, say so
+- native: same idea as a debug launch argument or `#Preview` per version
+- hand over: number, position on the axis, when it wins, what it costs | stop there, sol picks
+- after the pick: winner into the real component, losers, switcher and parameter deleted in the same change | `rg __variant` zero hits | another round diverges around the pick
 
 existing design system
 brief or codebase names one: install official package, use its components | no recreation in custom CSS | never two systems in one tree

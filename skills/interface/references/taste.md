@@ -11,6 +11,20 @@ when it applies
 - brief or reference names something else: brief wins
 - never lowers a floor in SKILL.md | contrast, targets, focus, reduced motion stay
 
+utility first, look by the piece
+- utility is the strongest choice: what shows, how it sorts, filters and groups, what waits behind a tap | settled below in `utility`, same in every tool
+- look belongs to the piece being worked on: selection style, how selection moves, typeface, finish | exactly what sol asks for that part at that time | never carried over from another project as a rule
+- look not stated: keep what the piece has | new piece: show versions on it, sol picks (direction.md variants)
+- the two conflict: utility keeps the structure, the asked look is drawn on it | say where it costs legibility
+
+utility | sol's picks, tools and lists
+- list: name + short kind + state on every row | detail only on the selected row, one open at a time, opens in place | never every fact on every row
+- filters: one menu per group (`state: all`, `kind`, `tag`) beside search, result count under | active value written in the menu label | never rows of chips with counts
+- row facts: plain grey text aligned right, `3D/camo  1.4M` | no boxes, no badges | a value equal on nearly every row (`paused`) leaves the row, stays in the filter
+- loading: grey tiles in the final grid, same size and count as the real ones | never a blank page | failed or empty says so in words
+- app navigation: words only, no icon, no letter tile | current one marked by more than colour | full 44px target
+- named look or reference for the piece wins over these, as ever
+
 audience check | first question
 - status-bar-sized private tools, sol only: codes + hidden clicks allowed
 - sol's own apps + sites: visible controls still preferred | buttons over keybinds | primary action reachable without scrolling
@@ -23,6 +37,7 @@ working with sol
 - tuning a value: grid of two axes (colour x stop, angle x brightness), current one marked
 - emulate before applying: drive the live page to every state (each hour, each tilt) and show them together | apply only on sol's word
 - numbered versions + real alternates to pick from | sol names the winners, build on those, replace the rest
+- alternates from frames, judged after | diverge under four or five frames, no critic: a console menu, a printed object, a tool panel, no colour, one thumb | first obvious layout banned | then score fit, legibility, distance from the obvious, name each trap
 - suggest first when sol says so | short interview when vision is unclear
 - find + cite the actual reference before drawing it | ask for the capture when missing
 - keep current as backup | older version can win, list versions on request
@@ -60,7 +75,7 @@ surface
 - glass deliberate, named per surface, never swept on
 
 hierarchy
-- quiet everything, loud selection | Bloodborne title streak behind the label, crossfaded in place | references/console.md | dull or small highlight fails
+- quiet everything, loud selection | its form is per piece | game menus: Bloodborne title streak behind the label, crossfaded in place, references/console.md | dull or small highlight fails
 - little on screen: too much info, too many options, too many buttons all fail
 - not every option available right away | options revealed by context + mode
 - menus sorted by meaning, never by order features were added
@@ -102,3 +117,20 @@ stranger test | before shipping to anyone but sol
 - every primary task done with no prior knowledge of codes, gestures, shortcuts, the reference world
 - nothing needed lives only in hover, right-click, gesture, sound or color
 - sol still recognises it as sol's | fails either side = not done
+
+art from sol's drawings | banners, avatars, stickers, icons
+look
+- approved: pale grey pen lines on pure black, line edge softened under 1px | ink `176,175,172`, red `138,30,28`
+- drawings only, no photos | creatures stay as sol drew them
+- rejected: paper-coloured sticker cutouts, warm ink tint, coloured pen drawings mixed into the line set, bright red with a blur
+- no text, no name, no face | only images sol made, never someone else's
+composition
+- each slot a different picture, one palette over the set | one image repeated over avatar, banner and offline screen is rejected
+- one idea per slot, nothing laid over it | star drawing stands alone and is the banner, never a backdrop, never under a figure | no icon in a banner, no banner art in the icon
+- sticker sheet: even grid, every drawing in an equal box, all pale, rows outside the safe band dimmed
+- peeking: figures rise from the bottom edge, heights vary, tallest near the middle | each has a black body that hides the one behind, small drawn first | lines never cross through a neighbour
+- whole characters, subject centred, empty black around it | a lone eye or mouth blown up over a banner is rejected
+- wide slots crop per device: subject and best row sit in the middle band
+process
+- new piece: many small layouts on one sheet, numbered, banner beside avatar | sol picks by name
+- a picked version is frozen | change only the part sol names, show it beside the original | "colours look unnatural" is a colour fix, not a new look

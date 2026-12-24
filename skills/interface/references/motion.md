@@ -89,11 +89,50 @@ patterns
 - error shake: 3 cycles ±6 to 10px, 300 to 400ms, once | pair with text message
 - success: check draws (stroke-dashoffset) 200 to 300ms after container settles | milestone confetti under 1s, real milestones only
 
+drag physics
+- no drag until ~10px of movement, so taps and scrolls survive | then lock to the main axis | `touch-action` leaves only the other axis to the browser
+- keep grab offset: pointer minus element position at pointer down | element never jumps its centre to the finger | grabbed mid-animation: start from computed position, not target
+- release velocity from the last ~100ms of moves, px/s | finger held still before lifting = 0
+- landing point = `position + (v / 1000) * d / (1 - d)` | `d` 0.998 scroll feel, 500px/s travels 250px | 0.99 shorter, 50px
+- snap to the target nearest the landing point, never nearest the release point | then spring there with `v`
+- rubber band past an edge = `(over * size * 0.55) / (size + 0.55 * abs(over))` | `over` = px past the edge, sign kept | `size` = container length on that axis
+- spring wanting relative velocity: `v / (target - position)`, guard zero distance | Motion takes px/s as is
+- `pointercancel` settles like a release with `v` 0 | reduced motion: tracking stays, throw + bounce become a short settle
+
+choreography
+- one entrance per container: panel moves, children ride inside it, no stagger of their own | stagger belongs to a list arriving alone
+- leaving item gives up its space at once: neighbours close the gap while it fades | `popLayout`, or `position: absolute` at its measured spot | never gap first, collapse after
+- stagger by importance, not index: title + primary first and nearly together, secondary after a longer gap, rest as one group | even gaps read as a loading list
+
 interruptibility
 - CSS transitions or springs for anything re-triggerable | `@keyframes` restart from zero, jank when spam-clicked
 - entry without JS mount tricks: `@starting-style { opacity: 0; transform: translateY(8px); }`
-- test by clicking rapidly + reversing mid-animation | should blend, not queue
+- state changes on the click, animation only shows it | never block, ignore or queue input while moving
+- test, demo data only: reverse at about 30% and 70% of duration | log computed `transform` + `opacity` per frame, value leaping right after the click = jump
+- also: five toggles in a second ends in the last click's state | third tab before second settles | Escape halfway returns focus to trigger | click page behind a closing overlay goes through | grab a moving drawer
+- repeat with `prefers-reduced-motion` on + off
+
+| Seen | Cause | Fix |
+|---|---|---|
+| jumps to fully open, then closes | `@keyframes` start from first frame | transition between two states + `@starting-style` |
+| restarts on every click | changing `key` or `initial` reapplied | keep element mounted, change its state |
+| clicks dead until done | `isAnimating` guard, disabled trigger | delete the guard |
+| new content waits for old | `AnimatePresence mode="wait"` | `popLayout`, parent `position: relative` |
+| page blocked after close | fading overlay catches clicks | `pointer-events: none` when close starts |
+| vanishes or stays after fast toggles | old timeout or `animationend` fires | cancel on every change, check state before unmount |
+| drawer stops dead on grab or release | fixed duration from zero speed | spring from current position + velocity |
+
 - review in slow motion (DevTools animation panel at 10% or 25%) + next day with fresh eyes
+
+removing an animation
+delete what depended on it in the same change
+- hidden start: `opacity: 0`, offscreen transform, `initial`, `@starting-style`, reveal class waiting for an observer | left behind = element invisible for good
+- waits: `transitionend`, `animationend`, `onAnimationComplete`, `onExitComplete`, `setTimeout` sized to the duration | event never fires, so unmount, scroll unlock or next step never runs | move that work to the state change
+- focus moved in such a callback: move it right after open or close, once the target is mounted
+- `layout` or FLIP may hide a real jump | jump shows = fix the layout or keep the animation
+- tests waiting on the class or duration | unused `@keyframes`, variants, tokens, empty `AnimatePresence`, imports
+- one property removed, others still animate: check the listener does not filter on the dead `propertyName`
+- check: open, close, reload, keyboard only | `rg` each removed name, zero hits
 
 performance
 - default `transform` + `opacity` (compositor)

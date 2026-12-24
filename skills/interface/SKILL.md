@@ -9,9 +9,10 @@ direction | build to floor | purposeful motion | verify
 this file holds workflow + every shared number | references hold detail | load only what the step needs
 
 references
-- references/taste.md sol's design philosophy | what sol likes + rejects | translation that keeps it intuitive | stranger test
+- references/taste.md sol's design philosophy | what sol likes + rejects | art from sol's drawings | translation that keeps it intuitive | stranger test
 - references/direction.md contract detail | dials | product presets | redesign | page pacing | native
 - references/ps2-memcard.md PS2 memory card browser look | memcard themes only
+- references/ps2-boot.md PS2 boot tower field + the 448 line pixel picture | 3D scenes that look too sharp or clean
 - references/game-menus.md console + game menus, box + disc art 2000s to 2020s | structure, colours, motion times | how a reference becomes a build
 - references/styles-catalog.md named visual styles | only when brief names a style or asks for options
 - references/typography.md fonts | scale | line length | numerals
@@ -35,8 +36,12 @@ load by task
 | Review | review, taste | plus file behind each finding |
 | Play surface | console | plus above by task |
 | Named style or options | styles-catalog |
+| Versions to pick from | direction, variants block |
 | memcard theme, PS2 browser look | ps2-memcard |
+| PS2 boot blocks, pixelated or low-line picture | ps2-boot |
 | Console or game menu look, box or disc art | game-menus, console |
+| Generated UI art: panels, buttons, icon sheets | game-menus (generated art), anti-slop |
+| Break test, real data, interrupted animation | review (hardening), motion (interruptibility) |
 | Final pass on generated UI | anti-slop |
 
 slash companions | manual only
@@ -93,9 +98,9 @@ how to fill each line + presets: references/direction.md
 - Play surface: static mocks before live code | preview after every step | references/console.md build order | screenshots: scripts/shot.mjs
 
 4 verify | bounded loop
-- new surfaces + redesigns only, before the floor check: one pass to make visuals look better, within taste.md | keep elements that already work | white selection light and controller feel stay as they are, never removed or dimmed
+- new surfaces + redesigns only, before the floor check: one pass to make visuals look better, within taste.md | keep elements that already work | white selection light and controller feel stay as they are, never removed or dimmed | block fields light the blocks instead: references/ps2-boot.md
 - check mobile (375px) + desktop (1440px) | light + dark if both exist | screenshot when tools allow | otherwise read computed values
-- floor measured, never eyeballed: `node scripts/shot.mjs <url> <out.png> 375 812 floor`, again at `1440 900` | `floor:<minText>,<minTarget>` for another surface, `floor:21,44` on a TV frame | every FAIL line fixed or stated | also reads placeholder + field edge contrast, phone input size, heading order, focusable inside `aria-hidden`, CLS on an unthrottled load | it reads the DOM: canvas-painted text, pseudo-element hit areas and focus rings stay a hand check
+- floor measured, never eyeballed: `node scripts/shot.mjs <url> <out.png> 375 812 floor`, again at `1440 900` | `floor:<minText>,<minTarget>` for another surface, `floor:21,44` on a TV frame | every FAIL line fixed or stated | `sweep` step names what scrolls sideways at every width 320 to 1920 and around each breakpoint | also reads placeholder + field edge contrast, phone input size, heading order, focusable inside `aria-hidden`, CLS on an unthrottled load | it reads the DOM: canvas-painted text, pseudo-element hit areas and focus rings stay a hand check
 - visible tab | settled state, never mid-animation | separate browser profile when user's data lives in default one | user's data never deleted by a test
 - brief names existing look: render beside capture at same size | one image, both shown | every difference fixed or stated
 - run pre-ship checklist references/review.md | fix batch, check once more, stop | two rounds ceiling

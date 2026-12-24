@@ -40,3 +40,5 @@ fails on sight
 - frames that match as filled silhouettes at thumbnail size | fewer than three distinct silhouettes is step 3 skipped
 - decoration with no job beside a job with no decoration
 - detail under the camera island or bumper
+
+flat art from sol's drawings, banners, stickers: look and composition rules in the `interface` skill, `references/taste.md`, art section

@@ -3,7 +3,7 @@ game menus
 console system menus, game menus, box + disc art, 2000s to 2020s | load when a brief names one, or a Play surface has no named look yet
 media not included | file names below (`menu.mp4`, `jp-*`, `*-sheet.jpg`, `crops`) name the captures the notes were read from, record your own
 private reference | evoke, never copy | no game or console art, font, sound or logo ships
-PS2 memory card look has its own file: ps2-memcard.md
+PS2 memory card look has its own file: ps2-memcard.md | boot blocks + 448 line picture: ps2-boot.md
 
 version | the creator's own language first
 - Japanese-made console or game: read the Japanese version first, `jp-*` files | line breaks, type weight, vertical text and empty space were set for it | other versions show what translation changed
@@ -38,7 +38,7 @@ consoles
 | Xbox | orb with a pod per item, panels hang off it by cables | dark green `14 52 2`, cell lines | lime plate `118 140 2` with dark text | dark plate, green text `137 177 78` | B left, A right, each on a wire from the panel |
 | Xbox 360 blades | full-height curved panels side by side, names on the edges stay in view | one hue per blade: orange, green, blue, violet `185 120 255` | white sheen across the row, text stays black | hairline between rows | four glyphs in the pad's diamond, dead ones grey |
 | Wii | 4x3 grid of channels, pointer | pale grey | pale blue outline | empty slots drawn too | two round buttons in a curved shelf |
-| XMB, PSP + PS3 | categories across, items down, one crossing point | one hue, slow wave | larger, full white, label appears | dimmed icons, no labels | few, options slide in from the right |
+| XMB, PSP + PS3 | categories across, items down, one crossing point | one hue per month, brightness by hour, slow wave | larger, full white, label appears | dimmed icons, no labels | few, options slide in from the right |
 | Wii U | icon grid over a white page | near white | cyan frame, name bubble above | none | row of round system icons |
 | Vita | loose bubbles on pages | blue, per page wallpaper | tap opens a card, peel the corner to close | same size | none, touch |
 | Switch | one row of large squares, round system icons under it | flat `235` grey or dark | cyan frame, name in cyan above | same size | one line, bottom right |
@@ -88,6 +88,22 @@ what holds across them
 - prompts on one fixed line, glyph before or after the word on every screen, dead ones dimmed or gone
 - a single object or figure carries identity | type and panels stay plain unless the type is the figure
 - empty slots are drawn when the count is fixed, hidden when it is not
+
+the system remembers | clock, history, hidden boots
+| System | What it keeps | How it shows |
+|---|---|---|
+| PS2 | `history` on the card, 21 titles, launch count, last date | boot towers, one per title, taller with launches, no card = empty grid, least used then oldest evicted |
+| PS3 XMB | clock only | field hue follows the month, shifts near the 15th and 24th, brightness follows the hour, brightest ~10:00, darkest ~2:00, date and time top right |
+| PSP | clock only | field hue follows the month |
+| Wii | play time per title per day | Message Board writes one log entry a day, time per game, totals kept, cannot be cleared |
+| Switch | play time per title | profile line "Played for X hours or more", exact hour to 5 h, then 5 h steps, under 1 h "a little while" |
+| DS | birthday, favourite colour, calendar | menu tinted in the profile colour, calendar on the top screen |
+| GameCube | none | hold Z at power on: squeaky boot sound, Z on four pads: a third sound |
+- history drawn as a place, never a table: towers, a log page, one sentence
+- coarse on purpose: steps and words ("or more", "a little while") instead of exact numbers
+- empty state is the first impression: empty grid, blank board, it fills by use alone
+- clock drives the field slowly, never a visible timer | month and hour as hue and light
+- hidden boot variant by held input: one secret per product, harmless, findable
 
 motion | measured: run of frames that change more than the idle scene, 30 or 60 fps captures
 | System | Pick moves | Screen changes |
@@ -165,3 +181,16 @@ box + disc art | scans under `games/*/box*.jpg`, `disc*.jpg`
 - disc: cover art cropped bigger, logo on the upper arc, hole planned around, small marks along the rim | a two-disc set keeps the layout and changes art and texture
 - Metroid Prime JP disc: two inks on black, line drawing of the menu's own visor frame | disc, box and menu share one motif
 - round prints, coasters, case backs: leave the centre empty by design, put marks on the arc, test at real size
+
+generated art | panels, buttons, icon sheets from an image model
+- check existing and free assets first | generate only what is missing
+- first accepted image = style reference for every later call | one direction per project
+- prompt: one object or one sheet | project colours named | transparent outside the shape | no text, no outer shadow, no surrounding frame | labels stay live text
+- panel: interior empty and uniform, so it stretches | restrained brief names each thing to leave out: ornate rim, gold, corner brackets, rivets, crest, bevel, glow, inner frame
+- icon sheet: 4 by 2 grid, wide transparent gaps so none touch, icons listed in order | split on empty rows + columns, trim, name from the list, keep native aspect
+- palette check before placing | strays from project colours get recoloured or redone | negative colour words can return another wrong hue
+- two variants: pick by how it slices, not by eye | stray edge marks pin the stretch band
+- 9-slice: measure borders on the shipped file size, never the original | `border-image` on web | preview at the largest real size
+- never put a CSS background, border or shadow under art that has its own shape | never stretch unsliced art off its aspect
+- one panel changes family = sweep buttons, cards, modals too | mixed families read as two games
+- done = screen beside the reference, differences listed, fixed, compared again

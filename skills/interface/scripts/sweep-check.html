@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>sweep check</title>
+<!-- node shot.mjs file://$PWD/sweep-check.html /tmp/o.png 1440 900 sweep
+     expect FAIL with exactly: div#wide 320 to 480 | p#text 320 to 600 | div#gap 761 | div#pane > b#inner 320 to 680 | nothing named clip -->
+<style>
+  body { margin:0 } #wide, #gap { height:20px }
+  #wide { width:500px } @media (min-width:481px) { #wide { width:auto } }
+  #gap { display:none } @media (min-width:761px) and (max-width:761px) { #gap { display:block; width:900px } }
+  #text { white-space:nowrap; font:16px monospace; width:100px } @media (width >= 601px) { #text { white-space:normal } }
+  .clip { overflow:hidden } .clip div { width:3000px; height:20px }
+  #pane { height:80vh; overflow-y:auto } #inner { display:block; width:700px }
+  .cut { overflow:hidden; white-space:nowrap; width:90px }
+</style>
+<main><section><div id="wide"></div></section><div id="gap"></div><p id="text">a line of text that never wraps and is about this long, so it runs past</p>
+<div class="clip"><div id="clip"></div></div>
+<div id="pane"><b id="inner">x</b></div><p class="cut" id="clip-own">ellipsis text that is cut by its own box, however long it happens to run on past the window</p></main></html>

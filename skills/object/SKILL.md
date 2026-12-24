@@ -16,6 +16,7 @@ references
 | a scene or view composed onto a flat face: phone back, lid, plate | `references/compose.md` + `references/preview.md` |
 | walls, joints, inserts, snaps, threads, text, print-in-place | `references/print.md` |
 | any image of a 3D model | `references/preview.md` |
+| a real object rebuilt from photos, downloaded meshes or STEPs | `references/from-images.md` |
 | Orca project, plates, presets, downloaded model | `references/slice.md` |
 | editing `pack3mf.py` or `build_pip.py`, checking a project load | `references/orca-internals.md` |
 | frames, selectors, kernel depth, joints, drawings | upstream table below |
@@ -35,9 +36,9 @@ workflow
 3. form | new object only | `references/form.md`, one base from `references/game-forms.md` | envelope boxes first, `preview.py mass` on them, `scripts/ratios.py` on them and on the reference mesh, `handheld.py` is the pattern | preview before detail
 4. source `parts/<name>.py` | docstring: what it is, how it prints, the frame | constants at the top | sets module-level `part`, nothing else | no export, no show, no file I/O past reading a reference JSON
 5. `./build --check <name>` | asserts valid, manifold, volume > 0, one solid | prints bounding box + volume, read both against what the part should be
-6. `./build <name>` | `out/<name>.step` + `out/<name>.stl` | `out/` generated, gitignored
+6. `./build <name>` | `out/<name>.step` + `out/<name>.stl` | `out/` generated, gitignored, overwritten | every new shape kept in `~/Projects/Assets/models/<name>/<date>-<hash>/` with its `.py`, `latest` links the newest, `index.tsv` logs dims and git HEAD | an older revision: take it from there, never rebuild from history
 7. `.venv/bin/python -I ${CLAUDE_SKILL_DIR}/scripts/check.py out/<name>.stl` | bed contact, overhang, thinnest wall | `--nozzle 0.4` when that is the target | reads the STL as it stands: a part the packer turns needs turning first | every LOOK is fixed, explained or named in `ISSUES.md`
-8. look | `references/preview.md`, `review` mode | open the image, underside included
+8. look | `references/preview.md`, `review` mode | open the image, underside included | every render is archived, check the archive `index.tsv` before rendering again
 9. coupon before part | `fit-gauge` gives the printer's scale error | a corner or slice of the real part proves a fit in minutes | patterns `case-17e-corner`, `rugged-corner-base`, the `CLIP` knob
 10. slice | `references/slice.md`
 11. record | README parts row: part, for, state | new guess or unproven fit into `ISSUES.md` | a printed result replaces `not printed` with material, nozzle, layer

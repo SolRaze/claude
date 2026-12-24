@@ -20,6 +20,14 @@ tiles `<tag>--<view>.png` | views front, back, left, right, top, iso | scene 900
 `scene` frames everything render-visible | a ground plane or prop widens the frame, set its `hide_render` first or frame by hand
 run from a directory with no stray `.py` | a local `re.py` or `json.py` shadows the stdlib
 
+archive | every run, all modes but custom framing
+`~/Projects/Assets/previews/<source dir under ~/Projects>/<stem>/<mode>-<hash>/<view>.png` | never overwritten
+`<stem>/<mode>` links the newest | `index.tsv` logs date, mode, source, hash, dir | `PREVIEW_ARCHIVE` moves it
+hash = `preview.py` + mode + source bytes | same part, same style: tiles copied back, no render, prints `cached`
+look first | `rg <part> ~/Projects/Assets/previews/index.tsv` or open `<stem>/<mode>/` before rendering again
+sheet made from archived tiles | write it into that `<mode>-<hash>/` dir as `sheet.png`
+reference a preview in chat or docs by its archive path, never a `/tmp` one: a power cut wipes `/tmp`
+
 style, set in `camera()`
 | setting | value |
 |---|---|
@@ -49,7 +57,7 @@ real colours
 preview black is object colour only | materials untouched | a blend that wants its real colours kept stores them as materials, not object colour
 
 where images go
-beside the doc that shows them | embed as `![what it shows](path.png)` under the label it illustrates
+archive always, by the script | a doc's sheet also beside the doc that shows it | embed as `![what it shows](path.png)` under the label it illustrates
 regenerate command recorded in that doc
 
 check
